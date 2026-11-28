@@ -1,122 +1,226 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Video Earn BD</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f1f5ff;
- color:#172554;
-}
-header{
- background:linear-gradient(120deg,#063b9e,#1689ed);
- color:white;
- padding:25px 15px;
- text-align:center;
-}
-header h1{margin:0;font-size:27px}
-header p{margin-bottom:0}
-.container{max-width:600px;margin:auto;padding:16px}
-.card{
- background:white;
- padding:20px;
- border-radius:15px;
- margin:15px 0;
- box-shadow:0 3px 12px #0001;
-}
-.balance{
- background:linear-gradient(120deg,#0755cf,#1689ed);
- color:white;
-}
-.balance h2{font-size:34px;margin:12px 0}
-button{
- background:#0755cf;
- color:white;
- border:0;
- padding:13px;
- border-radius:9px;
- font-size:16px;
- width:100%;
- margin-top:10px;
-}
-.task{
- border:1px solid #dbeafe;
- padding:15px;
- border-radius:10px;
- margin-top:12px;
-}
-.task p{color:#64748b}
-input{
- width:100%;
- padding:13px;
- border:1px solid #cbd5e1;
- border-radius:8px;
- margin:7px 0;
- font-size:15px;
-}
-footer{text-align:center;padding:20px;color:#64748b}
+body{margin:0;background:#eef4ff;font-family:Arial,sans-serif;color:#172554}
+header{background:#0755c9;color:white;padding:22px;text-align:center;font-size:24px;font-weight:bold}
+.container{max-width:480px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;margin-bottom:18px;border-radius:14px;box-shadow:0 3px 14px #0001}
+h2{text-align:center;color:#0755c9}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd7e8;border-radius:8px;font-size:16px}
+button{width:100%;padding:13px;background:#0755c9;color:white;border:0;border-radius:8px;font-size:16px;margin-top:10px}
+button.secondary{background:#64748b}
+button.danger{background:#dc2626}
+.hidden{display:none}
+.msg{text-align:center;margin:12px 0;color:#0755c9}
+.user{border:1px solid #dbeafe;padding:12px;border-radius:9px;margin:12px 0}
+small{color:#64748b}
 </style>
 </head>
 <body>
 
-<header>
-<h1>🎬 Video Earn BD</h1>
-<p>Watch Videos & Earn Rewards</p>
-</header>
+<header>🎬 Video Earn BD</header>
 
 <div class="container">
 
-<div class="card">
-<h2>স্বাগতম! ❤️</h2>
-<p>Video Earn BD-তে আপনাকে স্বাগতম।</p>
-<p>আপনার অনলাইন কাজের নতুন ঠিকানা।</p>
+<div class="card" id="authBox">
+<h2>নতুন অ্যাকাউন্ট</h2>
+<input id="regName" placeholder="আপনার নাম">
+<input id="regPhone" placeholder="মোবাইল নম্বর (01XXXXXXXXX)" inputmode="numeric">
+<input id="regPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)">
+<button onclick="registerUser()">Registration</button>
+
+<hr style="margin:25px 0;border:0;border-top:1px solid #ddd">
+
+<h2>Login</h2>
+<input id="loginId" placeholder="মোবাইল নম্বর অথবা Admin Email">
+<input id="loginPass" type="password" placeholder="পাসওয়ার্ড">
+<button onclick="loginUser()">Login</button>
+<p class="msg" id="authMsg"></p>
 </div>
 
-<div class="card balance">
-<p>💰 আপনার বর্তমান ব্যালেন্স</p>
-<h2>৳ 0.00</h2>
-<p>Available Balance</p>
+<div class="card hidden" id="userBox">
+<h2>স্বাগতম!</h2>
+<p id="userName"></p>
+<p id="userStatus"></p>
+<button class="secondary" onclick="logoutUser()">Logout</button>
 </div>
 
-<div class="card">
-<h3>👤 User Account</h3>
-<input type="text" placeholder="আপনার নাম">
-<input type="email" placeholder="আপনার ইমেইল">
-<button onclick="alert('Registration এখনো চালু হয়নি')">Registration</button>
-<button onclick="alert('Login এখনো চালু হয়নি')">Login</button>
-</div>
-
-<div class="card">
-<h3>📺 ভিডিও টাস্ক</h3>
-<div class="task">
-<b>ভিডিও টাস্ক ১</b>
-<p>ভিডিও দেখার কাজ</p>
-<button onclick="alert('ভিডিও টাস্ক এখনো চালু হয়নি')">ভিডিও দেখুন</button>
-</div>
-</div>
-
-<div class="card">
-<h3>💳 টাকা উত্তোলন</h3>
-<p>bKash ও Nagad Withdrawal</p>
-<button onclick="alert('Withdrawal এখনো চালু হয়নি')">Withdraw</button>
-</div>
-
-<div class="card">
-<h3>📋 Transaction History</h3>
-<p>এখনো কোনো লেনদেন নেই।</p>
+<div class="card hidden" id="adminBox">
+<h2>👑 Admin Panel</h2>
+<p>ব্যবহারকারীদের অ্যাকাউন্ট পরিচালনা করুন।</p>
+<div id="userList">লোড হচ্ছে...</div>
+<button class="secondary" onclick="logoutUser()">Logout</button>
 </div>
 
 </div>
 
-<footer>
-© 2026 Video Earn BD
-<p>Work honestly • Earn responsibly</p>
-</footer>
+<script>
+const SUPABASE_URL = "https://mfvesvqvqcwbnidmajbi.supabase.co";
+const SUPABASE_KEY = "sb_publishable_pB9Ug4jn7V__Ii070_oH-g_aRxX8u7w";
 
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function message(text){
+ document.getElementById("authMsg").textContent=text;
+}
+
+function phoneEmail(phone){
+ return phone + "@login.videoearnbd.com";
+}
+
+async function registerUser(){
+ const name=document.getElementById("regName").value.trim();
+ const phone=document.getElementById("regPhone").value.trim();
+ const password=document.getElementById("regPass").value;
+
+ if(!name || !phone || !password){
+  message("সব তথ্য পূরণ করুন।"); return;
+ }
+ if(!/^01[3-9][0-9]{8}$/.test(phone)){
+  message("সঠিক বাংলাদেশি মোবাইল নম্বর দিন।"); return;
+ }
+ if(password.length<8){
+  message("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।"); return;
+ }
+
+ message("অ্যাকাউন্ট তৈরি হচ্ছে...");
+
+ const {data,error}=await db.auth.signUp({
+  email:phoneEmail(phone),
+  password:password,
+  options:{data:{full_name:name,phone:phone}}
+ });
+
+ if(error){message(error.message);return;}
+
+ message("Registration সফল! Admin অনুমোদনের অপেক্ষায় থাকুন।");
+ document.getElementById("regName").value="";
+ document.getElementById("regPhone").value="";
+ document.getElementById("regPass").value="";
+}
+
+async function loginUser(){
+ const id=document.getElementById("loginId").value.trim();
+ const password=document.getElementById("loginPass").value;
+
+ if(!id || !password){message("তথ্য পূরণ করুন।");return;}
+
+ const email=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)
+  ? id : phoneEmail(id);
+
+ message("Login হচ্ছে...");
+
+ const {data,error}=await db.auth.signInWithPassword({
+  email:email,password:password
+ });
+
+ if(error){message("Login হয়নি: "+error.message);return;}
+
+ await showDashboard(data.user);
+}
+
+async function showDashboard(user){
+ const {data:admin}=await db.from("admin_users")
+  .select("user_id").eq("user_id",user.id).maybeSingle();
+
+ document.getElementById("authBox").classList.add("hidden");
+
+ if(admin){
+  document.getElementById("adminBox").classList.remove("hidden");
+  loadUsers();
+  return;
+ }
+
+ const {data:account,error}=await db.from("user_accounts")
+  .select("full_name,phone,status")
+  .eq("user_id",user.id).maybeSingle();
+
+ if(error || !account){
+  await db.auth.signOut();
+  message("অ্যাকাউন্টের তথ্য পাওয়া যায়নি।");
+  document.getElementById("authBox").classList.remove("hidden");
+  return;
+ }
+
+ if(account.status!=="active"){
+  await db.auth.signOut();
+  document.getElementById("authBox").classList.remove("hidden");
+  message(account.status==="pending"
+   ?"আপনার অ্যাকাউন্ট Admin অনুমোদনের অপেক্ষায় আছে।"
+   :"আপনার অ্যাকাউন্ট বর্তমানে বন্ধ আছে।");
+  return;
+ }
+
+ document.getElementById("userBox").classList.remove("hidden");
+ document.getElementById("userName").textContent="নাম: "+account.full_name;
+ document.getElementById("userStatus").textContent="অ্যাকাউন্ট: Active";
+}
+
+async function loadUsers(){
+ const box=document.getElementById("userList");
+ box.textContent="লোড হচ্ছে...";
+
+ const {data,error}=await db.from("user_accounts")
+  .select("user_id,full_name,phone,status,created_at")
+  .order("created_at",{ascending:false});
+
+ if(error){box.textContent="তথ্য লোড হয়নি: "+error.message;return;}
+
+ box.innerHTML="";
+ if(!data || data.length===0){box.textContent="কোনো ব্যবহারকারী নেই।";return;}
+
+ data.forEach(u=>{
+  const div=document.createElement("div");
+  div.className="user";
+
+  const title=document.createElement("b");
+  title.textContent=u.full_name || "নাম নেই";
+  div.appendChild(title);
+
+  const info=document.createElement("p");
+  info.textContent="মোবাইল: "+(u.phone || "নেই")+" | অবস্থা: "+u.status;
+  div.appendChild(info);
+
+  ["active","inactive","pending"].forEach(status=>{
+   const btn=document.createElement("button");
+   btn.textContent=status==="active"?"অনুমোদন (Active)":status==="inactive"?"বন্ধ (Inactive)":"Pending";
+   if(status==="inactive")btn.className="danger";
+   if(status==="pending")btn.className="secondary";
+   btn.onclick=()=>changeStatus(u.user_id,status);
+   div.appendChild(btn);
+  });
+
+  box.appendChild(div);
+ });
+}
+
+async function changeStatus(userId,status){
+ const {error}=await db.rpc("set_user_status",{
+  target_user_id:userId,
+  new_status:status
+ });
+ if(error){alert("পরিবর্তন হয়নি: "+error.message);return;}
+ alert("অ্যাকাউন্টের অবস্থা পরিবর্তন হয়েছে।");
+ loadUsers();
+}
+
+async function logoutUser(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+async function restoreSession(){
+ const {data}=await db.auth.getSession();
+ if(data.session)await showDashboard(data.session.user);
+}
+
+restoreSession();
+</script>
 </body>
 </html>
