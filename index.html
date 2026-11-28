@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Video Earn BD</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5fb;color:#172554}
@@ -15,7 +16,7 @@ button{border:0;border-radius:8px;padding:11px 15px;background:#0866d6;color:whi
 button.secondary{background:#e5edfa;color:#0755bd}
 button.danger{background:#dc2626}
 input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
-.container{max-width:650px;margin:20px auto;padding:12px}
+.container{max-width:700px;margin:20px auto;padding:12px}
 .card{background:white;border-radius:13px;padding:17px;margin:12px 0;box-shadow:0 3px 12px #0000000c}
 h3{margin-top:0;color:#0755bd}
 .hidden{display:none!important}
@@ -25,592 +26,634 @@ h3{margin-top:0;color:#0755bd}
 .balance h1{margin:8px 0;font-size:30px}
 .small{font-size:13px;color:#64748b}
 video,iframe{width:100%;border-radius:10px}
-.item{border-bottom:1px solid #e2e8f0;padding:12px 0}
+.item{border-bottom:1px solid #e2e8f0;padding:12px 0;overflow-wrap:anywhere}
 .status{font-weight:bold;color:#0755bd}
 footer{text-align:center;padding:25px;color:#64748b}
 </style>
 </head>
+
 <body>
 
 <header>
-<h2>💙 Video Earn BD</h2>
-<button onclick="toggleMenu()">☰</button>
+  <h2>💙 Video Earn BD</h2>
+  <button onclick="toggleMenu()">☰</button>
 </header>
 
 <div class="container">
+
 <div id="menu" class="card hidden menu">
-<button onclick="showPage('login')">Login</button>
-<button onclick="showPage('register')">Register</button>
-<button onclick="logoutUser()">Logout</button>
+  <button onclick="showPage('login')">Login</button>
+  <button onclick="showPage('register')">Register</button>
+  <button onclick="logoutUser()">Logout</button>
 </div>
 
 <!-- LOGIN -->
 <section id="login" class="card">
-<h3>🔐 User Login</h3>
-<input id="loginPhone" placeholder="মোবাইল নম্বর অথবা Admin Email">
-<input id="loginPass" type="password" placeholder="Password">
-<button onclick="loginUser()">Login</button>
-<p>অ্যাকাউন্ট নেই? <a href="#" onclick="showPage('register')">Register করুন</a></p>
+  <h3>🔐 Login</h3>
+  <input id="loginPhone" placeholder="মোবাইল নম্বর অথবা Admin Email">
+  <input id="loginPass" type="password" placeholder="Password">
+  <button onclick="loginUser()">Login</button>
+  <p>অ্যাকাউন্ট নেই? <a href="#" onclick="showPage('register')">Register করুন</a></p>
 </section>
 
 <!-- REGISTER -->
 <section id="register" class="card hidden">
-<h3>📝 Create Account</h3>
-<input id="regName" placeholder="আপনার নাম">
-<input id="regPhone" placeholder="মোবাইল নম্বর (01XXXXXXXXX)">
-<input id="regRef" placeholder="Referral Code (ঐচ্ছিক)">
-<input id="regPass" type="password" placeholder="Password">
-<button onclick="registerUser()">Register</button>
-<p>আগে অ্যাকাউন্ট আছে? <a href="#" onclick="showPage('login')">Login করুন</a></p>
+  <h3>📝 Create User Account</h3>
+  <input id="regName" placeholder="আপনার নাম">
+  <input id="regPhone" placeholder="মোবাইল নম্বর (01XXXXXXXXX)">
+  <input id="regRef" placeholder="Referral Code (ঐচ্ছিক)">
+  <input id="regPass" type="password" placeholder="Password">
+  <button onclick="registerUser()">Register</button>
+  <p>আগে অ্যাকাউন্ট আছে? <a href="#" onclick="showPage('login')">Login করুন</a></p>
+  <p class="small">নিজে Register করলে শুধু User ID তৈরি হবে। Team Leader ও Trainer ID Admin তৈরি করবেন।</p>
 </section>
 
 <!-- USER DASHBOARD -->
 <section id="userDashboard" class="hidden">
-<div class="balance">
-<div>আপনার বর্তমান ব্যালেন্স</div>
-<h1>৳ <span id="balance">0.00</span></h1>
-<div id="userName">User</div>
-</div>
 
-<div class="card menu">
-<button onclick="showUserTab('homeTab')">🏠 Home</button>
-<button onclick="showUserTab('videoTab')">▶ Video</button>
-<button onclick="showUserTab('withdrawTab')">💸 Withdraw</button>
-<button onclick="showUserTab('historyTab')">📋 History</button>
-<button onclick="showUserTab('referralTab')">👥 Referral</button>
-<button onclick="showUserTab('profileTab')">👤 Profile</button>
-<button onclick="logoutUser()">Logout</button>
-</div>
+  <div class="balance">
+    <div>আপনার বর্তমান ব্যালেন্স</div>
+    <h1>৳ <span id="balance">0.00</span></h1>
+    <div id="userName">User</div>
+  </div>
 
-<div id="homeTab" class="card userTab">
-<h3>স্বাগতম Video Earn BD-তে</h3>
-<p>আপনার অ্যাকাউন্ট: <span id="accountStatus" class="status">Loading</span></p>
-<p>ভিডিও দেখে আয় করতে Video Task-এ যান।</p>
-</div>
+  <div class="card menu">
+    <button onclick="showUserTab('homeTab')">🏠 Home</button>
+    <button onclick="showUserTab('videoTab')">▶ Video</button>
+    <button onclick="showUserTab('withdrawTab')">💸 Withdraw</button>
+    <button onclick="showUserTab('historyTab')">📋 History</button>
+    <button onclick="showUserTab('referralTab')">👥 Referral</button>
+    <button onclick="showUserTab('profileTab')">👤 Profile</button>
+    <button onclick="logoutUser()">Logout</button>
+  </div>
 
-<div id="videoTab" class="card userTab hidden">
-<h3>🎬 Video Tasks</h3>
-<p class="small">ভিডিও চালু করে নির্ধারিত সময় অপেক্ষা করুন।</p>
-<div id="videoList">ভিডিও লোড হচ্ছে...</div>
-</div>
+  <div id="homeTab" class="card userTab">
+    <h3>স্বাগতম Video Earn BD-তে</h3>
+    <p>আপনার অ্যাকাউন্ট: <span id="accountStatus" class="status">Loading</span></p>
+    <p>ভিডিও দেখে আয় করতে Video Task-এ যান।</p>
+  </div>
 
-<div id="withdrawTab" class="card userTab hidden">
-<h3>💸 Withdraw Request</h3>
-<p>ন্যূনতম উত্তোলনের পরিমাণ আপনার Admin-এর নির্ধারিত নিয়ম অনুযায়ী হবে।</p>
-<input id="withdrawAmount" type="number" min="1" placeholder="টাকার পরিমাণ">
-<select id="withdrawMethod">
-<option value="bKash">bKash</option>
-<option value="Nagad">Nagad</option>
-</select>
-<input id="withdrawNumber" placeholder="bKash / Nagad নম্বর">
-<button onclick="requestWithdraw()">Withdraw Request</button>
-</div>
+  <div id="videoTab" class="card userTab hidden">
+    <h3>🎬 Video Tasks</h3>
+    <p class="small">ভিডিও চালু করে নির্ধারিত সময় অপেক্ষা করুন।</p>
+    <div id="videoList">ভিডিও লোড হচ্ছে...</div>
+  </div>
 
-<div id="historyTab" class="card userTab hidden">
-<h3>📋 Transaction History</h3>
-<div id="historyList">লোড হচ্ছে...</div>
-</div>
+  <div id="withdrawTab" class="card userTab hidden">
+    <h3>💸 Withdraw Request</h3>
+    <p>ন্যূনতম উত্তোলনের পরিমাণ Admin-এর নির্ধারিত নিয়ম অনুযায়ী হবে।</p>
+    <input id="withdrawAmount" type="number" min="1" placeholder="টাকার পরিমাণ">
+    <select id="withdrawMethod">
+      <option value="bKash">bKash</option>
+      <option value="Nagad">Nagad</option>
+    </select>
+    <input id="withdrawNumber" placeholder="bKash / Nagad নম্বর">
+    <button onclick="requestWithdraw()">Withdraw Request</button>
+  </div>
 
-<div id="referralTab" class="card userTab hidden">
-<h3>👥 Referral System</h3>
-<p>আপনার Referral Code:</p>
-<h2 id="refCode">Loading...</h2>
-<button onclick="copyReferralLink()">Copy Referral Link</button>
-<div id="refSummary"></div>
-</div>
+  <div id="historyTab" class="card userTab hidden">
+    <h3>📋 Transaction History</h3>
+    <div id="historyList">লোড হচ্ছে...</div>
+  </div>
 
-<div id="profileTab" class="card userTab hidden">
-<h3>👤 My Profile</h3>
-<p>নাম: <span id="profileName"></span></p>
-<p>মোবাইল: <span id="profilePhone"></span></p>
-<p>অ্যাকাউন্ট স্ট্যাটাস: <span id="profileStatus"></span></p>
-</div>
+  <div id="referralTab" class="card userTab hidden">
+    <h3>👥 Referral System</h3>
+    <p>আপনার Referral Code:</p>
+    <h2 id="refCode">Loading...</h2>
+    <button onclick="copyReferralLink()">Copy Referral Link</button>
+    <div id="refSummary"></div>
+  </div>
+
+  <div id="profileTab" class="card userTab hidden">
+    <h3>👤 My Profile</h3>
+    <p>নাম: <span id="profileName"></span></p>
+    <p>মোবাইল: <span id="profilePhone"></span></p>
+    <p>অ্যাকাউন্ট স্ট্যাটাস: <span id="profileStatus"></span></p>
+  </div>
+</section>
+
+<!-- TEAM LEADER DASHBOARD -->
+<section id="teamDashboard" class="hidden">
+  <div class="card">
+    <h2>👥 Team Leader Dashboard</h2>
+    <p>স্বাগতম, <span id="teamName"></span></p>
+    <p>মোবাইল: <span id="teamPhone"></span></p>
+    <p>Role: Team Leader</p>
+    <p>আপনার অ্যাকাউন্ট: <span id="teamStatus" class="status"></span></p>
+    <p class="small">Team Leader কোনো ID তৈরি বা Active করতে পারবেন না।</p>
+    <button onclick="logoutUser()">Logout</button>
+  </div>
+</section>
+
+<!-- TRAINER DASHBOARD -->
+<section id="trainerDashboard" class="hidden">
+  <div class="card">
+    <h2>🎓 Trainer Dashboard</h2>
+    <p>স্বাগতম, <span id="trainerName"></span></p>
+    <p>মোবাইল: <span id="trainerPhone"></span></p>
+    <p>Role: Trainer</p>
+    <p>আপনার অ্যাকাউন্ট: <span id="trainerStatus" class="status"></span></p>
+    <p class="small">Trainer কোনো ID তৈরি বা Active করতে পারবেন না।</p>
+    <button onclick="logoutUser()">Logout</button>
+  </div>
 </section>
 
 <!-- ADMIN DASHBOARD -->
 <section id="adminDashboard" class="hidden">
-<div class="card">
-<h2>🛡️ Admin Panel</h2>
-<p>Video Earn BD Management</p>
-<button onclick="loadAdminUsers()">Users</button>
-<button onclick="loadAdminVideos()">Videos</button>
-<button onclick="loadAdminWithdrawals()">Withdrawals</button>
-<button onclick="logoutUser()">Logout</button>
-</div>
 
-<div id="adminUsers" class="card">
-<h3>👥 User Management</h3>
-<div id="adminUserList">লোড হচ্ছে...</div>
-</div>
+  <div class="card">
+    <h2>🛡️ Admin Panel</h2>
+    <p>Video Earn BD Management</p>
+    <div class="menu">
+      <button onclick="loadAdminUsers()">Users</button>
+      <button onclick="showAdminTab('adminCreate')">➕ Create ID</button>
+      <button onclick="loadAdminVideos()">Videos</button>
+      <button onclick="loadAdminWithdrawals()">Withdrawals</button>
+      <button onclick="logoutUser()">Logout</button>
+    </div>
+  </div>
 
-<div id="adminVideos" class="card hidden">
-<h3>🎬 Video Management</h3>
-<input id="adminVideoId" type="number" placeholder="Video ID (Edit করার সময়)">
-<input id="adminVideoTitle" placeholder="Video Title">
-<input id="adminVideoUrl" placeholder="YouTube Video URL">
-<input id="adminVideoReward" type="number" placeholder="Reward Amount">
-<button onclick="saveAdminVideo()">Save Video</button>
-<div id="adminVideoList"></div>
-</div>
+  <div id="adminUsers" class="card">
+    <h3>👥 User Management</h3>
+    <div id="adminUserList">লোড হচ্ছে...</div>
+  </div>
 
-<div id="adminWithdrawals" class="card hidden">
-<h3>💸 Withdrawal Requests</h3>
-<div id="adminWithdrawalList">লোড হচ্ছে...</div>
-</div>
+  <!-- ADMIN CREATE ID -->
+  <div id="adminCreate" class="card hidden">
+    <h3>➕ Create New Account</h3>
+
+    <input id="newAccountName" placeholder="সম্পূর্ণ নাম">
+    <input id="newAccountPhone" placeholder="মোবাইল নম্বর (01XXXXXXXXX)">
+    <input id="newAccountPassword" type="password" placeholder="Password (কমপক্ষে ৬ অক্ষর)">
+
+    <select id="newAccountRole">
+      <option value="user">User ID</option>
+      <option value="team_leader">Team Leader ID</option>
+      <option value="trainer">Trainer ID</option>
+    </select>
+
+    <button onclick="createNewAccount()">Create ID</button>
+    <p class="small">নতুন অ্যাকাউন্টের Status Active হবে। শুধু Admin এই কাজ করতে পারবেন।</p>
+  </div>
+
+  <div id="adminVideos" class="card hidden">
+    <h3>🎬 Video Management</h3>
+    <input id="adminVideoId" type="number" placeholder="Video ID (Edit করার সময়)">
+    <input id="adminVideoTitle" placeholder="Video Title">
+    <input id="adminVideoUrl" placeholder="YouTube Video URL">
+    <input id="adminVideoReward" type="number" placeholder="Reward Amount">
+    <button onclick="saveAdminVideo()">Save Video</button>
+    <div id="adminVideoList"></div>
+  </div>
+
+  <div id="adminWithdrawals" class="card hidden">
+    <h3>💸 Withdrawal Requests</h3>
+    <div id="adminWithdrawalList">লোড হচ্ছে...</div>
+  </div>
+
 </section>
 
 </div>
+
 <footer>© 2026 Video Earn BD</footer>
 
 <script>
 /* SUPABASE CONFIG */
 const SUPABASE_URL = "https://mfvesvqvqcwbnidmajbi.supabase.co";
 const SUPABASE_KEY = "sb_publishable_pB9Ug4jn7V__Ii070_oH-g_aRxX8u7w";
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+/* তোমার Edge Function-এর নাম আলাদা হলে শুধু এই নামটি পরিবর্তন করবে */
+const CREATE_ACCOUNT_FUNCTION = "create-staff-account";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
 let currentAccount = null;
 let isAdminUser = false;
 let watchSessions = {};
+let currentBalance = 0;
 
 /* PAGE CONTROL */
-function toggleMenu(){
- document.getElementById("menu").classList.toggle("hidden");
+function toggleMenu() {
+  document.getElementById("menu").classList.toggle("hidden");
 }
-function hideAll(){
- ["login","register","userDashboard","adminDashboard"].forEach(id=>{
-  document.getElementById(id).classList.add("hidden");
- });
+
+function hideAll() {
+  [
+    "login",
+    "register",
+    "userDashboard",
+    "teamDashboard",
+    "trainerDashboard",
+    "adminDashboard"
+  ].forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
 }
-function showPage(id){
- hideAll();
- document.getElementById(id).classList.remove("hidden");
+
+function showPage(id) {
+  hideAll();
+  document.getElementById(id).classList.remove("hidden");
+  document.getElementById("menu").classList.add("hidden");
 }
-function showUserTab(id){
- document.querySelectorAll(".userTab").forEach(x=>x.classList.add("hidden"));
- document.getElementById(id).classList.remove("hidden");
- if(id==="videoTab") loadVideos();
- if(id==="historyTab") loadHistory();
- if(id==="referralTab") loadReferral();
+
+function showUserTab(id) {
+  document.querySelectorAll(".userTab").forEach(x => x.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+
+  if (id === "videoTab") loadVideos();
+  if (id === "historyTab") loadHistory();
+  if (id === "referralTab") loadReferral();
 }
-function msg(t){alert(t)}
-function money(v){return Number(v||0).toFixed(2)}
+
+function showAdminTab(id) {
+  ["adminUsers", "adminVideos", "adminWithdrawals", "adminCreate"].forEach(x => {
+    document.getElementById(x).classList.add("hidden");
+  });
+  document.getElementById(id).classList.remove("hidden");
+}
+
+function msg(t) {
+  alert(t);
+}
+
+function money(v) {
+  return Number(v || 0).toFixed(2);
+}
 
 /* AUTH */
-function phoneEmail(value){
- value=value.trim();
- if(value.includes("@")) return value;
- return value+"@login.videoearnbd.com";
+function phoneEmail(value) {
+  value = value.trim();
+  if (value.includes("@")) return value;
+  return value + "@login.videoearnbd.com";
 }
 
-async function registerUser(){
- const name=document.getElementById("regName").value.trim();
- const phone=document.getElementById("regPhone").value.trim();
- const ref=document.getElementById("regRef").value.trim();
- const pass=document.getElementById("regPass").value;
+async function registerUser() {
+  const name = document.getElementById("regName").value.trim();
+  const phone = document.getElementById("regPhone").value.trim();
+  const ref = document.getElementById("regRef").value.trim();
+  const pass = document.getElementById("regPass").value;
 
- if(!name||!phone||!pass){return msg("সব তথ্য পূরণ করুন");}
- if(!/^01[3-9]\d{8}$/.test(phone)){return msg("সঠিক বাংলাদেশি মোবাইল নম্বর দিন");}
- if(pass.length<6){return msg("Password কমপক্ষে ৬ অক্ষরের হতে হবে");}
+  if (!name || !phone || !pass) return msg("সব তথ্য পূরণ করুন");
+  if (!/^01[3-9][0-9]{8}$/.test(phone)) return msg("সঠিক বাংলাদেশি মোবাইল নম্বর দিন");
+  if (pass.length < 6) return msg("Password কমপক্ষে ৬ অক্ষরের হতে হবে");
 
- const {data,error}=await db.auth.signUp({
-  email:phoneEmail(phone),
-  password:pass,
-  options:{data:{
-   full_name:name,
-   phone:phone,
-   referral_code:ref
-  }}
- });
+  const { error } = await db.auth.signUp({
+    email: phoneEmail(phone),
+    password: pass,
+    options: {
+      data: {
+        full_name: name,
+        phone: phone,
+        referral_code: ref,
+        role: "user"
+      }
+    }
+  });
 
- if(error)return msg(error.message);
- msg("Registration হয়েছে। Email confirmation চালু থাকলে সেটি সম্পন্ন করে Login করুন।");
- showPage("login");
-}
+  if (error) return msg(error.message);
 
-async function loginUser(){
- const value=document.getElementById("loginPhone").value.trim();
- const pass=document.getElementById("loginPass").value;
- if(!value||!pass)return msg("তথ্য পূরণ করুন");
-
- const {data,error}=await db.auth.signInWithPassword({
-  email:phoneEmail(value),
-  password:pass
- });
- if(error)return msg(error.message);
- await openDashboard(data.user);
-}
-
-async function logoutUser(){
- await db.auth.signOut();
- currentUser=null;
- currentAccount=null;
- isAdminUser=false;
- showPage("login");
- msg("Logout হয়েছে");
-}
-
-async function openDashboard(user){
- currentUser=user;
-
- const {data:admin,error:adminError}=await db
-  .from("admin_users").select("*").eq("user_id",user.id).maybeSingle();
-
- if(adminError){
-  msg("Admin যাচাই করা যায়নি: "+adminError.message);
-  return;
- }
-
- isAdminUser=!!admin;
-
- if(isAdminUser){
-  hideAll();
-  document.getElementById("adminDashboard").classList.remove("hidden");
-  loadAdminUsers();
-  return;
- }
-
- const {data:account,error}=await db
-  .from("user_accounts")
-  .select("*")
-  .eq("user_id",user.id)
-  .maybeSingle();
-
- if(error||!account){
-  msg("User account পাওয়া যায়নি। Supabase-এর user_accounts টেবিল পরীক্ষা করুন।");
-  return;
- }
-
- currentAccount=account;
- if(account.status!=="active"){
-  msg("আপনার অ্যাকাউন্ট এখনো Active হয়নি। Admin-এর সঙ্গে যোগাযোগ করুন।");
-  await db.auth.signOut();
+  msg("Registration হয়েছে। Email confirmation চালু থাকলে সেটি সম্পন্ন করে Login করুন।");
   showPage("login");
-  return;
- }
+}
 
- hideAll();
- document.getElementById("userDashboard").classList.remove("hidden");
- document.getElementById("userName").textContent=account.full_name||"User";
- document.getElementById("profileName").textContent=account.full_name||"";
- document.getElementById("profilePhone").textContent=account.phone||"";
- document.getElementById("profileStatus").textContent=account.status||"";
- document.getElementById("accountStatus").textContent=account.status||"";
- await loadWallet();
+async function loginUser() {
+  const value = document.getElementById("loginPhone").value.trim();
+  const pass = document.getElementById("loginPass").value;
+
+  if (!value || !pass) return msg("তথ্য পূরণ করুন");
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email: phoneEmail(value),
+    password: pass
+  });
+
+  if (error) return msg(error.message);
+  await openDashboard(data.user);
+}
+
+async function logoutUser() {
+  await db.auth.signOut();
+  currentUser = null;
+  currentAccount = null;
+  isAdminUser = false;
+  currentBalance = 0;
+  showPage("login");
+  msg("Logout হয়েছে");
+}
+
+/* ADMIN CHECK */
+async function checkAdmin(userId) {
+  const tables = ["admin_users", "admin_user"];
+
+  for (const table of tables) {
+    const { data, error } = await db
+      .from(table)
+      .select("user_id")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (!error && data) return true;
+  }
+
+  return false;
+}
+
+/* OPEN DASHBOARD */
+async function openDashboard(user) {
+  currentUser = user;
+
+  isAdminUser = await checkAdmin(user.id);
+
+  if (isAdminUser) {
+    hideAll();
+    document.getElementById("adminDashboard").classList.remove("hidden");
+    loadAdminUsers();
+    return;
+  }
+
+  const { data: account, error } = await db
+    .from("user_accounts")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error || !account) {
+    msg("User account পাওয়া যায়নি। Supabase-এর user_accounts টেবিল পরীক্ষা করুন।");
+    return;
+  }
+
+  currentAccount = account;
+
+  if (account.status !== "active") {
+    msg("আপনার অ্যাকাউন্ট এখনো Active হয়নি। Admin-এর সঙ্গে যোগাযোগ করুন।");
+    await db.auth.signOut();
+    showPage("login");
+    return;
+  }
+
+  const role = String(account.role || "user").toLowerCase();
+
+  if (role === "team_leader") {
+    hideAll();
+    document.getElementById("teamDashboard").classList.remove("hidden");
+    document.getElementById("teamName").textContent = account.full_name || "";
+    document.getElementById("teamPhone").textContent = account.phone || "";
+    document.getElementById("teamStatus").textContent = account.status || "";
+    return;
+  }
+
+  if (role === "trainer") {
+    hideAll();
+    document.getElementById("trainerDashboard").classList.remove("hidden");
+    document.getElementById("trainerName").textContent = account.full_name || "";
+    document.getElementById("trainerPhone").textContent = account.phone || "";
+    document.getElementById("trainerStatus").textContent = account.status || "";
+    return;
+  }
+
+  hideAll();
+  document.getElementById("userDashboard").classList.remove("hidden");
+
+  document.getElementById("userName").textContent = account.full_name || "User";
+  document.getElementById("profileName").textContent = account.full_name || "";
+  document.getElementById("profilePhone").textContent = account.phone || "";
+  document.getElementById("profileStatus").textContent = account.status || "";
+  document.getElementById("accountStatus").textContent = account.status || "";
+
+  await loadWallet();
+}
+
+/* ADMIN CREATE ACCOUNT */
+async function createNewAccount() {
+  if (!isAdminUser || !currentUser) {
+    return msg("শুধু Admin ID তৈরি করতে পারবে");
+  }
+
+  const name = document.getElementById("newAccountName").value.trim();
+  const phone = document.getElementById("newAccountPhone").value.trim();
+  const password = document.getElementById("newAccountPassword").value;
+  const role = document.getElementById("newAccountRole").value;
+
+  if (!name || !phone || !password) return msg("সব তথ্য পূরণ করুন");
+  if (!/^01[3-9][0-9]{8}$/.test(phone)) return msg("সঠিক বাংলাদেশি মোবাইল নম্বর দিন");
+  if (password.length < 6) return msg("Password কমপক্ষে ৬ অক্ষরের হতে হবে");
+
+  const { data, error } = await db.functions.invoke(CREATE_ACCOUNT_FUNCTION, {
+    body: { name, phone, password, role }
+  });
+
+  if (error) return msg("ID তৈরি হয়নি: " + error.message);
+  if (!data || !data.success) return msg(data?.error || "ID তৈরি করা যায়নি");
+
+  msg(
+    "সফলভাবে ID তৈরি হয়েছে!\n" +
+    "নাম: " + name + "\n" +
+    "মোবাইল: " + phone + "\n" +
+    "Role: " + role
+  );
+
+  document.getElementById("newAccountName").value = "";
+  document.getElementById("newAccountPhone").value = "";
+  document.getElementById("newAccountPassword").value = "";
+
+  loadAdminUsers();
 }
 
 /* WALLET */
-async function loadWallet(){
- const {data,error}=await db.from("wallet_balances")
-  .select("*").eq("user_id",currentUser.id).maybeSingle();
+async function loadWallet() {
+  const { data, error } = await db
+    .from("wallet_balances")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
 
- if(error){console.log(error);return;}
- document.getElementById("balance").textContent=money(data?.balance);
- currentAccount.balance=data?.balance||0;
+  if (error) {
+    console.log(error);
+    return;
+  }
+
+  currentBalance = Number(data?.balance || 0);
+  document.getElementById("balance").textContent = money(currentBalance);
+  currentAccount.balance = currentBalance;
 }
 
 /* VIDEO TASKS */
-async function loadVideos(){
- const box=document.getElementById("videoList");
- box.textContent="লোড হচ্ছে...";
+async function loadVideos() {
+  const box = document.getElementById("videoList");
+  box.textContent = "লোড হচ্ছে...";
 
- const {data,error}=await db.from("video_tasks")
-  .select("*").eq("is_active",true).order("id",{ascending:false});
+  const { data, error } = await db
+    .from("video_tasks")
+    .select("*")
+    .eq("is_active", true)
+    .order("id", { ascending: false });
 
- if(error){box.textContent=error.message;return;}
- if(!data?.length){box.textContent="এখন কোনো ভিডিও নেই";return;}
+  if (error) {
+    box.textContent = error.message;
+    return;
+  }
 
- box.innerHTML="";
- data.forEach(v=>{
-  const div=document.createElement("div");
-  div.className="item";
-  const title=document.createElement("h3");
-  title.textContent=v.title||"Video Task";
-  const reward=document.createElement("p");
-  reward.textContent="Reward: ৳"+money(v.reward);
-  const btn=document.createElement("button");
-  btn.textContent="ভিডিও দেখুন";
-  btn.onclick=()=>startVideo(v);
-  div.append(title,reward,btn);
-  box.appendChild(div);
- });
+  if (!data?.length) {
+    box.textContent = "এখন কোনো ভিডিও নেই";
+    return;
+  }
+
+  box.innerHTML = "";
+
+  data.forEach(v => {
+    const div = document.createElement("div");
+    div.className = "item";
+
+    const title = document.createElement("h3");
+    title.textContent = v.title || "Video Task";
+
+    const reward = document.createElement("p");
+    reward.textContent = "Reward: ৳" + money(v.reward);
+
+    const btn = document.createElement("button");
+    btn.textContent = "ভিডিও দেখুন";
+    btn.onclick = () => startVideo(v);
+
+    div.append(title, reward, btn);
+    box.appendChild(div);
+  });
 }
 
-async function startVideo(video){
- const {data,error}=await db.rpc("start_video_watch",{
-  p_video_id:video.id
- });
- if(error)return msg(error.message);
+async function startVideo(video) {
+  const { data, error } = await db.rpc("start_video_watch", {
+    p_video_id: video.id
+  });
 
- const session=Array.isArray(data)?data[0]:data;
- const sessionId=typeof session==="string"?session:
-  session?.session_id||session?.id;
+  if (error) return msg(error.message);
 
- if(!sessionId)return msg("Watch session ID পাওয়া যায়নি। SQL function-এর ফলাফল পরীক্ষা করতে হবে।");
+  const session = Array.isArray(data) ? data[0] : data;
+  const sessionId = typeof session === "string"
+    ? session
+    : session?.session_id || session?.id;
 
- watchSessions[video.id]=sessionId;
- const url=video.video_url;
- if(url){
-  window.open(url,"_blank");
- }
- msg("ভিডিও চালু হয়েছে। নির্ধারিত সময় দেখার পর ফিরে এসে Reward Claim করুন।");
+  if (!sessionId) {
+    return msg("Watch session ID পাওয়া যায়নি। SQL function-এর ফলাফল পরীক্ষা করতে হবে।");
+  }
 
- const box=document.getElementById("videoList");
- const btn=document.createElement("button");
- btn.textContent="Claim Reward";
- btn.onclick=()=>claimReward(video.id);
- box.prepend(btn);
+  watchSessions[video.id] = sessionId;
+
+  if (video.video_url) window.open(video.video_url, "_blank");
+
+  msg("ভিডিও চালু হয়েছে। নির্ধারিত সময় দেখার পর ফিরে এসে Reward Claim করুন।");
+
+  const btn = document.createElement("button");
+  btn.textContent = "Claim Reward";
+  btn.onclick = () => claimReward(video.id);
+  document.getElementById("videoList").prepend(btn);
 }
 
-async function claimReward(videoId){
- const sessionId=watchSessions[videoId];
- if(!sessionId)return msg("প্রথমে ভিডিও চালু করুন");
+async function claimReward(videoId) {
+  const sessionId = watchSessions[videoId];
+  if (!sessionId) return msg("প্রথমে ভিডিও চালু করুন");
 
- const {data,error}=await db.rpc("claim_video_reward",{
-  p_session_id:sessionId
- });
- if(error)return msg(error.message);
+  const { error } = await db.rpc("claim_video_reward", {
+    p_session_id: sessionId
+  });
 
- delete watchSessions[videoId];
- msg("Reward claim request সম্পন্ন হয়েছে।");
- await loadWallet();
- await loadHistory();
- await loadVideos();
+  if (error) return msg(error.message);
+
+  delete watchSessions[videoId];
+  msg("Reward claim request সম্পন্ন হয়েছে।");
+
+  await loadWallet();
+  await loadHistory();
+  await loadVideos();
 }
 
 /* WITHDRAW */
-async function requestWithdraw(){
- const amount=Number(document.getElementById("withdrawAmount").value);
- const method=document.getElementById("withdrawMethod").value;
- const number=document.getElementById("withdrawNumber").value.trim();
+async function requestWithdraw() {
+  const amount = Number(document.getElementById("withdrawAmount").value);
+  const method = document.getElementById("withdrawMethod").value;
+  const number = document.getElementById("withdrawNumber").value.trim();
 
- if(!amount||amount<=0||!number)return msg("সঠিক তথ্য দিন");
- if(amount>Number(currentAccount.balance||0))return msg("পর্যাপ্ত ব্যালেন্স নেই");
+  if (!amount || amount <= 0 || !number) return msg("সঠিক তথ্য দিন");
+  if (amount > currentBalance) return msg("পর্যাপ্ত ব্যালেন্স নেই");
 
- const {error}=await db.rpc("submit_withdrawal",{
-  p_amount:amount,
-  p_method:method,
-  p_number:number
- });
- if(error)return msg(error.message);
+  const { error } = await db.rpc("submit_withdrawal", {
+    p_amount: amount,
+    p_method: method,
+    p_number: number
+  });
 
- msg("Withdrawal request জমা হয়েছে");
- document.getElementById("withdrawAmount").value="";
- document.getElementById("withdrawNumber").value="";
- await loadWallet();
+  if (error) return msg(error.message);
+
+  msg("Withdrawal request জমা হয়েছে");
+  document.getElementById("withdrawAmount").value = "";
+  document.getElementById("withdrawNumber").value = "";
+  await loadWallet();
 }
 
-/* TRANSACTION HISTORY */
-async function loadHistory(){
- const box=document.getElementById("historyList");
- const {data,error}=await db.from("income_transactions")
-  .select("*").eq("user_id",currentUser.id)
-  .order("created_at",{ascending:false}).limit(50);
+/* HISTORY */
+async function loadHistory() {
+  const box = document.getElementById("historyList");
+  box.textContent = "লোড হচ্ছে...";
 
- if(error){box.textContent=error.message;return;}
- box.innerHTML="";
- if(!data?.length){box.textContent="কোনো Transaction নেই";return;}
+  const { data, error } = await db
+    .from("income_transactions")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(50);
 
- data.forEach(t=>{
-  const div=document.createElement("div");
-  div.className="item";
-  div.textContent=(t.description||t.type||"Transaction")+
-   " | ৳"+money(t.amount);
-  box.appendChild(div);
- });
+  if (error) {
+    box.textContent = error.message;
+    return;
+  }
+
+  box.innerHTML = "";
+
+  if (!data?.length) {
+    box.textContent = "কোনো Transaction নেই";
+    return;
+  }
+
+  data.forEach(t => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.textContent = (t.description || t.type || "Transaction") +
+      " | ৳" + money(t.amount);
+    box.appendChild(div);
+  });
 }
 
 /* REFERRAL */
-async function loadReferral(){
- const {data,error}=await db.rpc("get_my_referral_summary");
- const box=document.getElementById("refSummary");
- if(error){box.textContent=error.message;return;}
+async function loadReferral() {
+  const { data, error } = await db.rpc("get_my_referral_summary");
+  const box = document.getElementById("refSummary");
 
- const row=Array.isArray(data)?data[0]:data;
- document.getElementById("refCode").textContent=row?.referral_code||"";
- box.textContent="Total Referrals: "+(row?.total_referrals||0)+
- " | Referral Bonus: ৳"+money(row?.total_bonus);
+  if (error) {
+    box.textContent = error.message;
+    return;
+  }
+
+  const row = Array.isArray(data) ? data[0] : data;
+
+  document.getElementById("refCode").textContent = row?.referral_code || "";
+  box.textContent =
+    "Total Referrals: " + (row?.total_referrals || 0) +
+    " | Referral Bonus: ৳" + money(row?.total_bonus);
 }
 
-async function copyReferralLink(){
- const code=document.getElementById("refCode").textContent;
- if(!code)return msg("Referral Code পাওয়া যায়নি");
- const link=location.origin+location.pathname+"?ref="+code;
- try{
-  await navigator.clipboard.writeText(link);
-  msg("Referral Link কপি হয়েছে");
- }catch(e){
-  msg(link);
- }
+async function copyReferralLink() {
+  const code = document.getElementById("refCode").textContent;
+  if (!code) return msg("Referral Code পাওয়া যায়নি");
+
+  const link = location.origin + location.pathname + "?ref=" + code;
+
+  try {
+    await navigator.clipboard.writeText(link);
+    msg("Referral Link কপি হয়েছে");
+  } catch (e) {
+    msg(link);
+  }
 }
 
 /* ADMIN: USERS */
-async function loadAdminUsers(){
- showAdminTab("adminUsers");
- const box=document.getElementById("adminUserList");
- const {data,error}=await db.from("user_accounts")
-  .select("*").order("created_at",{ascending:false}).limit(100);
-
- if(error){box.textContent=error.message;return;}
- box.innerHTML="";
- data.forEach(u=>{
-  const div=document.createElement("div");
-  div.className="item";
-  const info=document.createElement("p");
-  info.textContent=(u.full_name||"User")+" | "+(u.phone||"")+" | "+(u.status||"");
-  const active=document.createElement("button");
-  active.textContent="Activate";
-  active.onclick=()=>changeStatus(u.user_id,"active");
-  const inactive=document.createElement("button");
-  inactive.textContent="Deactivate";
-  inactive.className="danger";
-  inactive.onclick=()=>changeStatus(u.user_id,"inactive");
-  div.append(info,active,inactive);
-  box.appendChild(div);
- });
-}
-
-async function changeStatus(id,status){
- if(!confirm("আপনি কি এই User-এর Status পরিবর্তন করতে চান?"))return;
- const {error}=await db.rpc("set_user_status",{
-  target_user_id:id,
-  new_status:status
- });
- if(error)return msg(error.message);
- msg("Status পরিবর্তনের অনুরোধ সম্পন্ন হয়েছে");
- loadAdminUsers();
-}
-
-/* ADMIN: VIDEOS */
-function showAdminTab(id){
- ["adminUsers","adminVideos","adminWithdrawals"].forEach(x=>{
-  document.getElementById(x).classList.add("hidden");
- });
- document.getElementById(id).classList.remove("hidden");
-}
-
-async function loadAdminVideos(){
- showAdminTab("adminVideos");
- const box=document.getElementById("adminVideoList");
- const {data,error}=await db.from("video_tasks")
-  .select("*").order("id",{ascending:false});
- if(error){box.textContent=error.message;return;}
- box.innerHTML="";
- data.forEach(v=>{
-  const div=document.createElement("div");
-  div.className="item";
-  const p=document.createElement("p");
-  p.textContent=v.title+" | ৳"+money(v.reward)+" | ID: "+v.id;
-  const edit=document.createElement("button");
-  edit.textContent="Edit";
-  edit.onclick=()=>{
-   document.getElementById("adminVideoId").value=v.id;
-   document.getElementById("adminVideoTitle").value=v.title;
-   document.getElementById("adminVideoUrl").value=v.video_url;
-   document.getElementById("adminVideoReward").value=v.reward;
-  };
-  const del=document.createElement("button");
-  del.textContent="Delete";
-  del.className="danger";
-  del.onclick=()=>deleteAdminVideo(v.id);
-  div.append(p,edit,del);
-  box.appendChild(div);
- });
-}
-
-async function saveAdminVideo(){
- const id=Number(document.getElementById("adminVideoId").value)||null;
- const title=document.getElementById("adminVideoTitle").value.trim();
- const url=document.getElementById("adminVideoUrl").value.trim();
- const reward=Number(document.getElementById("adminVideoReward").value);
-
- if(!title||!url||reward<0)return msg("সঠিক তথ্য দিন");
-
- const {error}=await db.rpc("admin_save_video",{
-  p_id:id,
-  p_title:title,
-  p_url:url,
-  p_reward:reward,
-  p_active:true
- });
- if(error)return msg(error.message);
-
- msg("Video save হয়েছে");
- ["adminVideoId","adminVideoTitle","adminVideoUrl","adminVideoReward"]
- .forEach(x=>document.getElementById(x).value="");
- loadAdminVideos();
-}
-
-async function deleteAdminVideo(id){
- if(!confirm("ভিডিওটি Delete করবেন?"))return;
- const {error}=await db.rpc("admin_delete_video",{p_id:id});
- if(error)return msg(error.message);
- msg("ভিডিও Delete হয়েছে");
- loadAdminVideos();
-}
-
-/* ADMIN: WITHDRAWALS */
-async function loadAdminWithdrawals(){
- showAdminTab("adminWithdrawals");
- const box=document.getElementById("adminWithdrawalList");
- const {data,error}=await db.from("withdrawal_requests")
-  .select("*").order("created_at",{ascending:false}).limit(100);
-
- if(error){box.textContent=error.message;return;}
- box.innerHTML="";
- data.forEach(w=>{
-  const div=document.createElement("div");
-  div.className="item";
-  const p=document.createElement("p");
-  p.textContent="৳"+money(w.amount)+" | "+(w.method||"")+
-   " | "+(w.account_number||"")+" | "+(w.status||"");
-  const approve=document.createElement("button");
-  approve.textContent="Approve";
-  approve.onclick=()=>processWithdrawal(w.id,"approve");
-  const reject=document.createElement("button");
-  reject.textContent="Reject";
-  reject.className="danger";
-  reject.onclick=()=>processWithdrawal(w.id,"reject");
-  div.append(p,approve,reject);
-  box.appendChild(div);
- });
-}
-
-async function processWithdrawal(id,decision){
- if(!confirm("আপনি কি এই Request-এর সিদ্ধান্ত দিতে চান?"))return;
- const {error}=await db.rpc("process_withdrawal",{
-  p_request_id:id,
-  p_decision:decision
- });
- if(error)return msg(error.message);
- msg("Request process হয়েছে");
- loadAdminWithdrawals();
-}
-
-/* SESSION RESTORE */
-async function restoreSession(){
- const {data}=await db.auth.getSession();
- if(data.session?.user){
-  await openDashboard(data.session.user);
- }else{
-  showPage("login");
- }
-}
-
-db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"){
-  currentUser=null;
-  currentAccount=null;
-  isAdminUser=false;
-  showPage("login");
- }
-});
-
-const params=new URLSearchParams(location.search);
-if(params.get("ref")){
- document.getElementById("regRef").value=params.get("ref");
-}
-restoreSession();
-</script>
-</body>
-</html>
+async function loadAdminUsers() {
+  showAdminTab("
