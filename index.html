@@ -518,13 +518,20 @@ async function createAccount(){
   return toast("সব তথ্য সঠিকভাবে দিন");
  }
 
- const {data,error}=await db.functions.invoke(CREATE_ACCOUNT_FUNCTION,{
-  body:{name,phone,password,role}
- });
+ const {data:{session},error:sessionError}=await db.auth.getSession();
 
- if(error)return toast("ID তৈরি হয়নি: "+error.message);
+if(sessionError || !session?.access_token){
+  return toast("Admin login session পাওয়া যায়নি");
+}
 
- toast(data?.message||"ID তৈরি হয়েছে");
+const {data,error}=await db.functions.invoke(CREATE_ACCOUNT_FUNCTION,{
+  body:{name,phone,password,role},
+  headers:{
+    Authorization:"Bearer "+session.access_token
+  }
+});
+
+if(error)return toast("ID তৈরি হয়নি: "+error.message);
 }
 
 // USER MANAGEMENT
