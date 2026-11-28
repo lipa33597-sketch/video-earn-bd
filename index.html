@@ -531,7 +531,18 @@ const {data,error}=await db.functions.invoke(CREATE_ACCOUNT_FUNCTION,{
   }
 });
 
-if(error)return toast("ID তৈরি হয়নি: "+error.message);
+if (error) {
+  let details = error.message;
+
+  try {
+    const response = await error.context.json();
+    details = response.error || JSON.stringify(response);
+  } catch (e) {
+    console.error("Function error:", error);
+  }
+
+  console.error("Create ID failed:", details);
+  return toast("ID তৈরি হয়নি: " + details);
 }
 
 // USER MANAGEMENT
