@@ -319,19 +319,15 @@ async function logout(){
 }
 
 // ADMIN CHECK
-async function checkAdmin(uid){
+async function checkAdmin(uid) {
+  const { data, error } = await db.rpc("is_current_user_admin");
 
- for(const table of ["admin_user","admin_users"]){
+  if (error) {
+    console.error("Admin check error:", error);
+    return false;
+  }
 
-  const {data,error}=await db.from(table)
-   .select("*")
-   .eq("user_id",uid)
-   .maybeSingle();
-
-  if(!error&&data)return true;
- }
-
- return false;
+  return data === true;
 }
 
 // DASHBOARD
