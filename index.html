@@ -1,491 +1,79 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Video Earn BD</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f1f5ff;color:#172554;font-family:Arial,sans-serif}
-header{background:#0755c9;color:white;padding:16px;display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:bold}
-#menu{font-size:27px;cursor:pointer}
-#menuBox{display:none;background:white;padding:12px;box-shadow:0 4px 10px #0002}
-main{max-width:520px;margin:18px auto;padding:12px}
-.card{background:white;padding:18px;border-radius:14px;margin-bottom:15px;box-shadow:0 3px 15px #0001}
-h2{text-align:center;color:#0755c9}
-input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
-button{width:100%;padding:12px;border:0;border-radius:8px;background:#0755c9;color:white;font-size:15px;margin-top:7px;cursor:pointer}
-.secondary{background:#64748b}.danger{background:#dc2626}.success{background:#15803d}
-.hidden{display:none!important}
-.msg{text-align:center;color:#0755c9;margin-top:10px;overflow-wrap:anywhere}
-.item{padding:13px;border:1px solid #dbeafe;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
-.balance{font-size:30px;color:#0755c9;font-weight:bold}
-.small{font-size:13px;color:#64748b}
-.navbtn{background:#eff6ff;color:#0755c9;text-align:left}
-a{color:#0755c9;overflow-wrap:anywhere}
-</style>
-</head>
+:root{--blue:#0755c9;--navy:#12346b;--bg:#f3f7ff;--muted:#64748b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#172554;font-family:Arial,"Noto Sans Bengali",sans-serif}header{height:62px;background:linear-gradient(110deg,#0646a8,#0878e8);color:white;display:flex;align-items:center;gap:15px;padding:0 16px;position:sticky;top:0;z-index:5;box-shadow:0 3px 12px #12346b30}#menu{font-size:28px;cursor:pointer;line-height:1}header strong{font-size:19px}main{max-width:620px;margin:16px auto;padding:0 12px 35px}.card{background:white;border-radius:16px;padding:17px;margin:13px 0;box-shadow:0 4px 18px #0b3b8010}.hidden{display:none!important}h2{font-size:19px;color:var(--navy);margin:4px 0 15px}h3{font-size:16px}.msg{text-align:center;color:var(--blue);font-size:14px;overflow-wrap:anywhere}.muted,.small{color:var(--muted);font-size:13px}input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #cbd5e1;border-radius:10px;font-size:15px}button{border:0;border-radius:10px;background:var(--blue);color:white;padding:12px 14px;font-size:15px;cursor:pointer}button:disabled{opacity:.6}.full{width:100%;margin-top:8px}.secondary{background:#64748b}.danger{background:#dc2626}.success{background:#15803d}.navbtn{width:100%;text-align:left;background:#eef5ff;color:#12346b;margin:4px 0}.balance{font-size:29px;color:var(--blue);font-weight:bold}.item{padding:12px;border:1px solid #dbeafe;border-radius:11px;margin:9px 0;overflow-wrap:anywhere}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}.status{color:#15803d;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{min-height:100px;background:white;border:1px solid #e1ebff;border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:12px 5px;text-align:center;box-shadow:0 3px 12px #0b3b800b;cursor:pointer;color:#18366c;font-size:13px;font-weight:600}.tile .ico{font-size:26px}.section-title{font-size:17px;font-weight:bold;margin:20px 3px 10px;color:#12346b}.group-label{font-size:12px;color:#64748b;margin:15px 2px 8px}.menu-box{display:none;position:fixed;top:62px;left:0;width:min(310px,88vw);height:calc(100vh - 62px);overflow:auto;background:white;z-index:10;padding:15px;box-shadow:5px 8px 25px #0b245333}.menu-profile{background:linear-gradient(130deg,#0755c9,#1590ef);color:white;border-radius:14px;padding:16px;margin-bottom:13px}.menu-profile .muted{color:#dbeafe}.prayer{background:linear-gradient(135deg,#073d82,#0878ce);color:white}.prayer h2{color:white}.prayer-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:12px}.prayer-time{background:#ffffff1c;border-radius:9px;text-align:center;padding:9px 2px}.prayer-time b{display:block;font-size:12px}.prayer-time span{font-size:12px}.pill{background:#dcfce7;color:#166534;padding:4px 9px;border-radius:20px;font-size:12px}.service-note{font-size:13px;color:#64748b;margin:8px 2px}.linklike{color:var(--blue);text-decoration:underline;cursor:pointer}@media(max-width:390px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.prayer-grid{grid-template-columns:repeat(3,1fr)}}
+</style></head>
 <body>
-<header>
- <span>🎬 Video Earn BD</span>
- <span id="menu" onclick="toggleMenu()">☰</span>
-</header>
-
-<div id="menuBox">
- <div id="guestMenu">
-  <button onclick="showLogin()">👤 User Login</button>
-  <button onclick="showLogin()">👑 Admin Login</button>
-  <button onclick="showLogin()">👥 Staff Login</button>
- </div>
- <div id="userMenu" class="hidden">
-  <button class="navbtn" onclick="panel('home')">🏠 Dashboard</button>
-  <button class="navbtn" onclick="panel('videos')">🎬 Video Tasks</button>
-  <button class="navbtn" onclick="panel('withdraw')">💸 Withdraw</button>
-  <button class="navbtn" onclick="panel('referral')">🔗 Referral</button>
-  <button class="navbtn" onclick="panel('history')">📜 Income History</button>
-  <button class="navbtn" onclick="panel('profile')">👤 My Profile</button>
+<header><span id="menu" onclick="toggleMenu()">☰</span><strong>🎬 Video Earn BD</strong></header>
+<aside id="menuBox" class="menu-box">
+ <div id="guestMenu"><button class="full" onclick="showLogin()">👤 Login</button><button class="full secondary" onclick="showRegister()">📝 Registration</button></div>
+ <div id="memberMenu" class="hidden">
+  <div class="menu-profile"><div class="topline"><b id="menuName">Member</b><span class="pill" id="menuStatus">Active</span></div><div class="muted" id="menuId">ID: —</div><div class="muted" id="menuJoined">Joined: —</div></div>
+  <button class="navbtn" onclick="showHome()">🏠 Dashboard</button>
+  <button class="navbtn" onclick="openFeature('My Profile')">👤 My Profile</button>
+  <button class="navbtn" onclick="panel('referral')">🔗 My Reference</button>
+  <button class="navbtn" onclick="openFeature('About Us')">ℹ️ About Us</button>
+  <button class="navbtn" onclick="openFeature('Privacy & Policy')">🛡️ Privacy & Policy</button>
+  <button class="navbtn" onclick="openFeature('FAQ')">❓ FAQ</button>
+  <button class="navbtn" onclick="openFeature('Settings')">⚙️ Settings</button>
   <button class="navbtn" onclick="panel('password')">🔐 Change Password</button>
-  <button class="danger" onclick="logoutUser()">Logout</button>
+  <button class="full danger" onclick="logoutUser()">↪ Logout</button>
  </div>
- <div id="adminMenu" class="hidden">
-  <button class="navbtn" onclick="panel('adminHome')">👑 Admin Dashboard</button>
-  <button class="navbtn" onclick="panel('adminUsers')">👥 User Approval</button>
-  <button class="navbtn" onclick="panel('adminVideos')">🎬 Manage Videos</button>
-  <button class="navbtn" onclick="panel('adminWithdraw')">💸 Withdraw Requests</button>
-  <button class="navbtn" onclick="panel('adminBonus')">🎁 Referral Bonus</button>
-  <button class="danger" onclick="logoutUser()">Logout</button>
- </div>
-</div>
-
+ <div id="adminMenu" class="hidden"><div class="menu-profile"><b>👑 Admin Panel</b><div class="muted" id="adminEmail"></div></div><button class="navbtn" onclick="panel('adminHome')">Dashboard</button><button class="navbtn" onclick="panel('adminUsers')">👥 Account Approval</button><button class="navbtn" onclick="panel('adminVideos')">🎬 Manage Videos</button><button class="navbtn" onclick="panel('adminWithdraw')">💸 Withdraw Requests</button><button class="navbtn" onclick="panel('adminBonus')">🎁 Referral Bonus</button><button class="full danger" onclick="logoutUser()">Logout</button></div>
+</aside>
 <main>
-<section class="card" id="loginPage">
- <h2>Welcome Back!</h2>
- <form onsubmit="loginUser(event)">
-  <label>Phone Number / Admin Email</label>
-  <input id="loginPhone" placeholder="Phone or Admin Email" required>
-  <label>Password</label>
-  <input id="loginPassword" type="password" required>
-  <button type="submit">Login</button>
- </form>
- <p style="text-align:center">Don't have an account?
-  <a href="#" onclick="showRegister();return false">Register here</a>
- </p>
- <p class="msg" id="loginMsg"></p>
-</section>
-
-<section class="card hidden" id="registerPage">
- <h2>Create Account</h2>
- <form onsubmit="registerUser(event)">
-  <label>Full Name</label>
-  <input id="regName" required>
-  <label>Phone Number</label>
-  <input id="regPhone" placeholder="01XXXXXXXXX" inputmode="numeric" required>
-  <label>Password</label>
-  <input id="regPassword" type="password" minlength="8" required>
-  <button type="submit">Register</button>
- </form>
- <p style="text-align:center">Already have an account?
-  <a href="#" onclick="showLogin();return false">Login here</a>
- </p>
- <p class="msg" id="regMsg"></p>
-</section>
-
+<section class="card" id="loginPage"><h2 style="text-align:center">Welcome Back!</h2><form onsubmit="loginUser(event)"><label>Phone Number / Admin Email</label><input id="loginPhone" placeholder="Phone or Admin Email" required><label>Password</label><input id="loginPassword" type="password" required><button class="full" type="submit">Login</button></form><p style="text-align:center">নতুন অ্যাকাউন্ট? <a href="#" onclick="showRegister();return false">Registration করুন</a></p><p id="loginMsg" class="msg"></p></section>
+<section class="card hidden" id="registerPage"><h2 style="text-align:center">Create Account</h2><form onsubmit="registerUser(event)"><label>Full Name</label><input id="regName" required><label>Phone Number</label><input id="regPhone" placeholder="01XXXXXXXXX" inputmode="numeric" required><label>Password (কমপক্ষে ৮ অক্ষর)</label><input id="regPassword" type="password" minlength="8" required><button class="full" type="submit">Register</button></form><p style="text-align:center">আগে অ্যাকাউন্ট আছে? <a href="#" onclick="showLogin();return false">Login করুন</a></p><p id="regMsg" class="msg"></p></section>
 <section id="dashboard" class="hidden">
- <div class="card">
-  <h2 id="dashTitle">Dashboard</h2>
-  <p id="dashName"></p>
-  <p id="dashStatus"></p>
- </div>
-
+ <div class="card"><div class="topline"><div><div class="muted" id="dashTitle">User Dashboard</div><b id="dashName"></b></div><span class="pill" id="dashStatus">Active</span></div><div class="muted" id="dashId"></div></div>
  <div id="userContent" class="hidden">
-  <div class="card" id="homePanel">
-   <p>💰 My Wallet Balance</p>
-   <div class="balance" id="walletBalance">৳ 0.00</div>
-   <button onclick="panel('videos')">🎬 Watch Videos</button>
-   <button onclick="panel('withdraw')">💸 Withdraw Money</button>
-   <div class="item">আজকের আয়: <b id="todayIncome">৳ 0.00</b></div>
+  <div id="homePanel">
+   <div class="card"><div class="muted">💰 My Wallet Balance</div><div class="balance" id="walletBalance">৳ 0.00</div><div class="grid" style="margin-top:12px"><div class="tile" onclick="panel('videos')"><span class="ico">🎬</span>Video Tasks</div><div class="tile" onclick="panel('withdraw')"><span class="ico">💸</span>Withdraw</div><div class="tile" onclick="panel('history')"><span class="ico">📒</span>Income History</div></div></div>
+   <div class="section-title">Follow Us</div><div class="grid"><div class="tile" onclick="openFeature('Page')"><span class="ico">📘</span>Page</div><div class="tile" onclick="openFeature('YouTube')"><span class="ico">▶️</span>YouTube</div><div class="tile" onclick="openFeature('Group')"><span class="ico">👥</span>Group</div><div class="tile" onclick="openFeature('Telegram')"><span class="ico">✈️</span>Telegram</div></div>
+   <div class="section-title">Our Services</div><div class="grid">
+    <div class="tile" onclick="openFeature('Welcome Bonus')"><span class="ico">🎁</span>Welcome Bonus</div><div class="tile" onclick="openFeature('Social-Media')"><span class="ico">📱</span>Social-Media</div><div class="tile" onclick="openFeature('Product')"><span class="ico">🛍️</span>Product</div><div class="tile" onclick="openFeature('6+ Courses')"><span class="ico">🎓</span>6+ Courses</div><div class="tile" onclick="panel('history')"><span class="ico">📒</span>Passbook</div><div class="tile" onclick="panel('videos')"><span class="ico">🎥</span>Video Earning</div><div class="tile" onclick="openFeature('Mobile Recharge')"><span class="ico">📲</span>Mobile Recharge</div><div class="tile" onclick="openFeature('Drive Offer')"><span class="ico">☁️</span>Drive Offer</div><div class="tile" onclick="openFeature('Ad Balance')"><span class="ico">💳</span>Ad Balance</div><div class="tile" onclick="openFeature('Support Team')"><span class="ico">🎧</span>Support Team</div><div class="tile" onclick="openFeature('Target Bonus')"><span class="ico">🎯</span>Target Bonus</div><div class="tile" onclick="openFeature('My Orders')"><span class="ico">📦</span>My Orders</div><div class="tile" onclick="openFeature('Helpline')"><span class="ico">☎️</span>Helpline</div>
+   </div>
+   <div class="section-title">ইসলামিক ফিচার</div><div class="card prayer"><div class="topline"><h2>🕌 আজান ও নামাজের সময়</h2><b id="prayerCity">Sylhet</b></div><div id="nextPrayer">নামাজের সময় লোড হচ্ছে...</div><div class="prayer-grid" id="prayerTimes"><div class="prayer-time">ফজর<br>—</div><div class="prayer-time">যোহর<br>—</div><div class="prayer-time">আসর<br>—</div><div class="prayer-time">মাগরিব<br>—</div><div class="prayer-time">এশা<br>—</div></div><div class="small" style="color:#dbeafe;margin-top:10px">সময়গুলো Sylhet, Bangladesh অনুযায়ী</div></div>
   </div>
-
-  <div class="card hidden" id="videosPanel">
-   <h2>🎬 Video Tasks</h2>
-   <p class="small">ভিডিও শুরু করে নির্ধারিত সময় অপেক্ষা করুন। সময় পূর্ণ হলে Reward Claim করতে পারবেন। এটি প্রকৃত ভিডিও দেখা যাচাই করে না।</p>
-   <div id="videoList">লোড হচ্ছে...</div>
-  </div>
-
-  <div class="card hidden" id="withdrawPanel">
-   <h2>💸 Withdraw</h2>
-   <p>Available Balance: <b id="withdrawBalance">৳ 0.00</b></p>
-   <form onsubmit="submitWithdraw(event)">
-    <label>Amount (টাকা)</label>
-    <input id="withdrawAmount" type="number" min="1" step="0.01" required>
-    <label>Payment Method</label>
-    <select id="withdrawMethod">
-     <option value="bkash">bKash</option>
-     <option value="nagad">Nagad</option>
-    </select>
-    <label>Payment Number</label>
-    <input id="withdrawNumber" placeholder="01XXXXXXXXX" required>
-    <button type="submit">Submit Withdraw Request</button>
-   </form>
-   <p class="msg" id="withdrawMsg"></p>
-   <h3>My Withdraw Requests</h3>
-   <div id="myWithdrawList"></div>
-  </div>
-
-  <div class="card hidden" id="referralPanel">
-   <h2>🔗 My Referral</h2>
-   <p>আপনার Referral Link শেয়ার করুন। আপনার লিংক দিয়ে নতুন কেউ নিবন্ধন করে Admin-এর মাধ্যমে Active হলে Bonus পাবেন।</p>
-   <div class="item">Referral Code: <b id="myReferralCode">লোড হচ্ছে...</b></div>
-   <input id="myReferralLink" readonly>
-   <button onclick="copyReferral()">Copy Referral Link</button>
-   <div class="item">Total Referrals: <b id="refTotal">0</b></div>
-   <div class="item">Total Referral Bonus: <b id="refBonus">৳ 0.00</b></div>
-   <p class="msg" id="refMsg"></p>
-  </div>
-
-  <div class="card hidden" id="historyPanel">
-   <h2>📜 Income History</h2>
-   <div id="incomeList">লোড হচ্ছে...</div>
-  </div>
-
-  <div class="card hidden" id="profilePanel">
-   <h2>👤 My Profile</h2>
-   <p id="profileName"></p>
-   <p id="profilePhone"></p>
-   <p id="profileRole"></p>
-   <p id="profileStatus"></p>
-  </div>
-
-  <div class="card hidden" id="passwordPanel">
-   <h2>🔐 Change Password</h2>
-   <form onsubmit="changePassword(event)">
-    <input id="newPassword" type="password" minlength="8" placeholder="New Password" required>
-    <input id="confirmPassword" type="password" minlength="8" placeholder="Confirm Password" required>
-    <button type="submit">Update Password</button>
-   </form>
-   <p class="msg" id="passwordMsg"></p>
-  </div>
+  <div class="card hidden" id="videosPanel"><h2>🎬 Video Earning</h2><p class="small">ভিডিও শুরু করে নির্ধারিত সময় অপেক্ষা করুন। সময় পূর্ণ হলে Reward Claim করতে পারবেন। টাইমার প্রকৃত ভিডিও দেখা যাচাই করে না।</p><div id="videoList">লোড হচ্ছে...</div></div>
+  <div class="card hidden" id="withdrawPanel"><h2>💸 Withdraw</h2><p>Available Balance: <b id="withdrawBalance">৳ 0.00</b></p><form onsubmit="submitWithdraw(event)"><label>Amount</label><input id="withdrawAmount" type="number" min="1" step="0.01" required><label>Payment Method</label><select id="withdrawMethod"><option value="bkash">bKash</option><option value="nagad">Nagad</option></select><label>Payment Number</label><input id="withdrawNumber" placeholder="01XXXXXXXXX" required><button class="full" type="submit">Submit Withdraw Request</button></form><p id="withdrawMsg" class="msg"></p><h3>My Withdraw Requests</h3><div id="myWithdrawList"></div></div>
+  <div class="card hidden" id="referralPanel"><h2>🔗 My Reference</h2><p>আপনার লিংক দিয়ে কেউ রেজিস্ট্রেশন করে Admin-এর মাধ্যমে Active হলে Bonus পাবেন।</p><div class="item">Referral Code: <b id="myReferralCode">—</b></div><input id="myReferralLink" readonly><button class="full" onclick="copyReferral()">Copy Referral Link</button><div class="item">Total Referrals: <b id="refTotal">0</b></div><div class="item">Total Referral Bonus: <b id="refBonus">৳ 0.00</b></div><p id="refMsg" class="msg"></p></div>
+  <div class="card hidden" id="historyPanel"><h2>📒 Passbook / Income History</h2><div id="incomeList">লোড হচ্ছে...</div></div>
+  <div class="card hidden" id="profilePanel"><h2>👤 My Profile</h2><div id="profileDetails"></div></div>
+  <div class="card hidden" id="passwordPanel"><h2>🔐 Change Password</h2><form onsubmit="changePassword(event)"><input id="newPassword" type="password" minlength="8" placeholder="New Password" required><input id="confirmPassword" type="password" minlength="8" placeholder="Confirm Password" required><button class="full" type="submit">Update Password</button></form><p id="passwordMsg" class="msg"></p></div>
+  <div class="card hidden" id="featurePanel"><h2 id="featureTitle">Service</h2><p id="featureText">এই সুবিধাটি পরবর্তী আপডেটে চালু করা হবে।</p><button class="secondary full" onclick="showHome()">Dashboard-এ ফিরুন</button></div>
  </div>
-
- <div id="adminContent" class="hidden">
-  <div class="card" id="adminHomePanel">
-   <h2>👑 Admin Dashboard</h2>
-   <p>Welcome, Administrator</p>
-   <button onclick="panel('adminUsers')">Manage Users</button>
-   <button onclick="panel('adminVideos')">Manage Videos</button>
-   <button onclick="panel('adminWithdraw')">Withdraw Requests</button>
-   <button onclick="panel('adminBonus')">Referral Bonus Settings</button>
-  </div>
-
-  <div class="card hidden" id="adminUsersPanel">
-   <h2>👥 Account Approval</h2>
-   <div id="userList">লোড হচ্ছে...</div>
-  </div>
-
-  <div class="card hidden" id="adminVideosPanel">
-   <h2>🎬 Manage Videos</h2>
-   <form onsubmit="saveVideo(event)">
-    <input id="videoId" type="hidden">
-    <label>Video Title</label>
-    <input id="videoTitle" required>
-    <label>Video URL</label>
-    <input id="videoUrl" type="url" placeholder="https://..." required>
-    <label>Reward Amount (টাকা)</label>
-    <input id="videoReward" type="number" min="0" step="0.01" required>
-    <label>Status</label>
-    <select id="videoActive">
-     <option value="true">Active</option>
-     <option value="false">Inactive</option>
-    </select>
-    <button type="submit">Save Video</button>
-    <button type="button" class="secondary" onclick="clearVideoForm()">Clear Form</button>
-   </form>
-   <p class="msg" id="videoMsg"></p>
-   <h3>All Videos</h3>
-   <div id="adminVideoList"></div>
-  </div>
-
-  <div class="card hidden" id="adminWithdrawPanel">
-   <h2>💸 Withdraw Requests</h2>
-   <div id="adminWithdrawList">লোড হচ্ছে...</div>
-  </div>
-
-  <div class="card hidden" id="adminBonusPanel">
-   <h2>🎁 Referral Bonus Settings</h2>
-   <form onsubmit="saveBonus(event)">
-    <label>প্রতি Active Referral Bonus (টাকা)</label>
-    <input id="bonusAmount" type="number" min="0" step="0.01" required>
-    <button type="submit">Save Bonus Amount</button>
-   </form>
-   <p class="msg" id="bonusMsg"></p>
-  </div>
+ <div id="adminContent" class="hidden"><div class="card" id="adminHomePanel"><h2>👑 Admin Dashboard</h2><p>Welcome, Administrator</p><button class="full" onclick="panel('adminUsers')">Account Approval</button><button class="full" onclick="panel('adminVideos')">Manage Videos</button><button class="full" onclick="panel('adminWithdraw')">Withdraw Requests</button><button class="full" onclick="panel('adminBonus')">Referral Bonus Settings</button></div>
+  <div class="card hidden" id="adminUsersPanel"><h2>👥 Account Approval</h2><div id="userList">লোড হচ্ছে...</div></div>
+  <div class="card hidden" id="adminVideosPanel"><h2>🎬 Manage Videos</h2><form onsubmit="saveVideo(event)"><input id="videoId" type="hidden"><label>Video Title</label><input id="videoTitle" required><label>Video URL</label><input id="videoUrl" type="url" required><label>Reward</label><input id="videoReward" type="number" min="0" step="0.01" required><label>Status</label><select id="videoActive"><option value="true">Active</option><option value="false">Inactive</option></select><button class="full" type="submit">Save Video</button><button class="full secondary" type="button" onclick="clearVideoForm()">Clear Form</button></form><p id="videoMsg" class="msg"></p><div id="adminVideoList"></div></div>
+  <div class="card hidden" id="adminWithdrawPanel"><h2>💸 Withdraw Requests</h2><div id="adminWithdrawList"></div></div>
+  <div class="card hidden" id="adminBonusPanel"><h2>🎁 Referral Bonus Settings</h2><form onsubmit="saveBonus(event)"><label>প্রতি Active Referral Bonus (টাকা)</label><input id="bonusAmount" type="number" min="0" step="0.01" required><button class="full" type="submit">Save Bonus Amount</button></form><p id="bonusMsg" class="msg"></p></div>
  </div>
-
- <div id="staffContent" class="card hidden">
-  <h2>Staff Dashboard</h2>
-  <p>আপনার নির্ধারিত দায়িত্বের সুবিধাগুলো পরবর্তী ধাপে যুক্ত হবে।</p>
- </div>
+ <div class="card hidden" id="staffContent"><h2>Staff Dashboard</h2><p>আপনার নির্ধারিত দায়িত্বের সুবিধাগুলো পরবর্তী ধাপে যুক্ত হবে।</p></div>
 </section>
 </main>
-
 <script>
 const SUPABASE_URL="https://mfvesvqvqcwbnidmajbi.supabase.co";
 const SUPABASE_KEY="sb_publishable_pB9Ug4jn7V__Ii070_oH-g_aRxX8u7w";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let currentUser=null;
-let currentAccount=null;
-let isAdmin=false;
-let activeSessions={};
-
-function el(id){return document.getElementById(id)}
-function money(n){return "৳ "+Number(n||0).toFixed(2)}
-function esc(s){
- return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function toggleMenu(){
- const m=el("menuBox");
- m.style.display=m.style.display==="block"?"none":"block";
-}
-function hidePages(){
- ["loginPage","registerPage","dashboard"].forEach(id=>el(id).classList.add("hidden"));
-}
-function showLogin(){
- hidePages();el("loginPage").classList.remove("hidden");
- el("menuBox").style.display="none";
-}
-function showRegister(){
- hidePages();el("registerPage").classList.remove("hidden");
- el("menuBox").style.display="none";
-}
-function phoneEmail(value){
- return value.includes("@")?value:value+"@login.videoearnbd.com";
-}
-function panel(name){
- document.querySelectorAll("#userContent .card,#adminContent .card").forEach(x=>x.classList.add("hidden"));
- const map={
- home:"homePanel",videos:"videosPanel",withdraw:"withdrawPanel",
- referral:"referralPanel",history:"historyPanel",profile:"profilePanel",
- password:"passwordPanel",adminHome:"adminHomePanel",adminUsers:"adminUsersPanel",
- adminVideos:"adminVideosPanel",adminWithdraw:"adminWithdrawPanel",adminBonus:"adminBonusPanel"
- };
- if(map[name])el(map[name]).classList.remove("hidden");
- el("menuBox").style.display="none";
- if(name==="videos")loadVideos();
- if(name==="withdraw"){loadWallet();loadMyWithdrawals()}
- if(name==="referral")loadReferral();
- if(name==="history")loadIncome();
- if(name==="adminUsers")loadUsers();
- if(name==="adminVideos")loadAdminVideos();
- if(name==="adminWithdraw")loadAdminWithdrawals();
- if(name==="adminBonus")loadBonus();
-}
-async function registerUser(e){
- e.preventDefault();
- const name=el("regName").value.trim();
- const phone=el("regPhone").value.trim();
- const password=el("regPassword").value;
- const msg=el("regMsg");
- if(!/^01[3-9][0-9]{8}$/.test(phone)){msg.textContent="সঠিক বাংলাদেশি মোবাইল নম্বর দিন।";return}
- if(password.length<8){msg.textContent="পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।";return}
- msg.textContent="অ্যাকাউন্ট তৈরি হচ্ছে...";
- const referral=new URLSearchParams(location.search).get("ref")||"";
- const {error}=await db.auth.signUp({
-  email:phoneEmail(phone),password,
-  options:{data:{full_name:name,phone:phone,referral_code:referral}}
- });
- if(error){msg.textContent=error.message;return}
- msg.textContent="Registration সফল! Admin অনুমোদনের অপেক্ষায় থাকুন।";
- e.target.reset();
-}
-async function loginUser(e){
- e.preventDefault();
- const msg=el("loginMsg");
- msg.textContent="Login হচ্ছে...";
- const {data,error}=await db.auth.signInWithPassword({
-  email:phoneEmail(el("loginPhone").value.trim()),
-  password:el("loginPassword").value
- });
- if(error){msg.textContent="Login হয়নি: "+error.message;return}
- await openDashboard(data.user);
-}
-async function openDashboard(user){
- currentUser=user;
- const {data:admin,error:adminError}=await db.from("admin_users")
-  .select("user_id").eq("user_id",user.id).maybeSingle();
- if(adminError){el("loginMsg").textContent=adminError.message;return}
- isAdmin=!!admin;
- currentAccount=null;
- if(!isAdmin){
-  const {data,error}=await db.from("user_accounts")
-   .select("full_name,phone,status,role,referral_code")
-   .eq("user_id",user.id).maybeSingle();
-  if(error||!data){
-   await db.auth.signOut();showLogin();
-   el("loginMsg").textContent="অ্যাকাউন্টের তথ্য পাওয়া যায়নি।";return;
-  }
-  currentAccount=data;
-  if(data.status!=="active"){
-   await db.auth.signOut();showLogin();
-   el("loginMsg").textContent=data.status==="pending"?
-    "আপনার ID Admin অনুমোদনের অপেক্ষায় আছে।":"আপনার ID বন্ধ আছে।";
-   return;
-  }
- }
- hidePages();el("dashboard").classList.remove("hidden");
- el("guestMenu").classList.add("hidden");
- el("userMenu").classList.toggle("hidden",isAdmin||currentAccount.role!=="user");
- el("adminMenu").classList.toggle("hidden",!isAdmin);
- el("userContent").classList.toggle("hidden",isAdmin||currentAccount.role!=="user");
- el("adminContent").classList.toggle("hidden",!isAdmin);
- el("staffContent").classList.toggle("hidden",isAdmin||currentAccount.role==="user");
- if(isAdmin){
-  el("dashTitle").textContent="Admin Panel";
-  el("dashName").textContent="Administrator";
-  panel("adminHome");
- }else{
-  el("dashName").textContent="নাম: "+currentAccount.full_name;
-  el("dashStatus").textContent="অবস্থা: Active";
-  el("dashTitle").textContent=currentAccount.role==="user"?"User Dashboard":
-   currentAccount.role==="trainer"?"Trainer Dashboard":"Group Leader Dashboard";
-  if(currentAccount.role==="user"){
-   el("profileName").textContent="নাম: "+currentAccount.full_name;
-   el("profilePhone").textContent="ফোন: "+currentAccount.phone;
-   el("profileRole").textContent="Role: "+currentAccount.role;
-   el("profileStatus").textContent="Status: "+currentAccount.status;
-   panel("home");loadWallet();
-  }
- }
-}
-async function loadWallet(){
- const {data,error}=await db.from("wallet_balances").select("balance")
-  .eq("user_id",currentUser.id).maybeSingle();
- if(error){console.log(error.message);return}
- const b=data?.balance||0;
- el("walletBalance").textContent=money(b);
- el("withdrawBalance").textContent=money(b);
-}
-async function loadVideos(){
- const box=el("videoList");box.textContent="লোড হচ্ছে...";
- const {data,error}=await db.from("video_tasks").select("*")
-  .eq("is_active",true).order("created_at",{ascending:false});
- if(error){box.textContent="ভিডিও পাওয়া যায়নি: "+error.message;return}
- box.innerHTML="";
- if(!data.length){box.textContent="এখন কোনো ভিডিও নেই।";return}
- const {data:watched}=await db.from("video_watch_history")
-  .select("video_id").eq("user_id",currentUser.id);
- const done=new Set((watched||[]).map(x=>String(x.video_id)));
- data.forEach(v=>{
-  const d=document.createElement("div");d.className="item";
-  const title=document.createElement("b");title.textContent=v.title;
-  const reward=document.createElement("p");reward.textContent="Reward: "+money(v.reward);
-  d.append(title,reward);
-  if(done.has(String(v.id))){
-   const p=document.createElement("p");p.textContent="✅ এই ভিডিওর Reward ইতিমধ্যে নেওয়া হয়েছে।";d.append(p);
-  }else{
-   const start=document.createElement("button");start.textContent="Start Video";
-   start.onclick=()=>startVideo(v.id,v.video_url,start,d);
-   d.append(start);
-  }
-  box.append(d);
- });
-}
-async function startVideo(id,url,button,box){
- button.disabled=true;button.textContent="Starting...";
- const {data,error}=await db.rpc("start_video_watch",{p_video_id:id});
- if(error){alert("শুরু করা যায়নি: "+error.message);button.disabled=false;button.textContent="Start Video";return}
- activeSessions[id]=data;
- const link=document.createElement("a");
- link.href=url;link.target="_blank";link.rel="noopener noreferrer";
- link.textContent="ভিডিও খুলুন (নতুন ট্যাবে)";
- link.style.display="block";link.style.margin="12px 0";
- const claim=document.createElement("button");
- claim.textContent="Claim Reward";
- claim.onclick=()=>claimReward(id,claim);
- box.append(link,claim);
- button.textContent="Session Started";
-}
-async function claimReward(id,button){
- const session=activeSessions[id];
- if(!session){alert("প্রথমে Start Video চাপুন।");return}
- button.disabled=true;button.textContent="Checking...";
- const {error}=await db.rpc("claim_video_reward",{p_session_id:session});
- if(error){
-  alert("Reward পাওয়া যায়নি: "+error.message);
-  button.disabled=false;button.textContent="Claim Reward";return;
- }
- alert("Reward Wallet-এ যোগ হয়েছে!");
- delete activeSessions[id];
- loadWallet();loadVideos();
-}
-async function submitWithdraw(e){
- e.preventDefault();
- const msg=el("withdrawMsg");
- const amount=Number(el("withdrawAmount").value);
- const method=el("withdrawMethod").value;
- const number=el("withdrawNumber").value.trim();
- if(!/^01[3-9][0-9]{8}$/.test(number)){msg.textContent="সঠিক বিকাশ/নগদ নম্বর দিন।";return}
- msg.textContent="Request পাঠানো হচ্ছে...";
- const {error}=await db.rpc("submit_withdrawal",{
-  p_amount:amount,p_method:method,p_number:number
- });
- if(error){msg.textContent="Request হয়নি: "+error.message;return}
- msg.textContent="Withdraw Request জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন।";
- e.target.reset();loadWallet();loadMyWithdrawals();
-}
-async function loadMyWithdrawals(){
- const box=el("myWithdrawList");box.textContent="লোড হচ্ছে...";
- const {data,error}=await db.from("withdrawal_requests").select("*")
-  .eq("user_id",currentUser.id).order("created_at",{ascending:false});
- if(error){box.textContent=error.message;return}
- box.innerHTML="";
- if(!data.length){box.textContent="কোনো Request নেই।";return}
- data.forEach(x=>{
-  const d=document.createElement("div");d.className="item";
-  d.textContent=money(x.amount)+" | "+x.payment_method+" | "+x.payment_number+" | "+x.status;
-  box.append(d);
- });
-}
-async function loadReferral(){
- const {data,error}=await db.rpc("get_my_referral_summary");
- if(error){el("refMsg").textContent=error.message;return}
- const s=data||{};
- const code=s.referral_code||currentAccount.referral_code||"";
- el("myReferralCode").textContent=code||"কোড পাওয়া যায়নি";
- el("myReferralLink").value=location.origin+location.pathname+"?ref="+encodeURIComponent(code);
- el("refTotal").textContent=s.total_referrals||0;
- el("refBonus").textContent=money(s.total_bonus||0);
-}
-async function copyReferral(){
- try{
-  await navigator.clipboard.writeText(el("myReferralLink").value);
-  el("refMsg").textContent="Referral Link Copy হয়েছে!";
- }catch(e){el("myReferralLink").select();el("refMsg").textContent="লিংকটি Select করে Copy করুন।"}
-}
-async function loadIncome(){
- const box=el("incomeList");box.textContent="লোড হচ্ছে...";
- const {data,error}=await db.from("income_transactions").select("*")
-  .eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
- if(error){box.textContent=error.message;return}
- box.innerHTML="";
- if(!data.length){box.textContent="এখনো কোনো Income নেই।";return}
- data.forEach(x=>{
-  const d=document.createElement("div");d.className="item";
-  d.textContent=money(x.amount)+" | "+x.source+" | "+(x.description||"")+
-   " | "+new Date(x.created_at).toLocaleString();
-  box.append(d);
- });
-}
-async function changePassword(e){
- e.preventDefault();
- const a=el("newPassword").value,b=el("confirmPassword").value;
- if(a.length<8){el("passwordMsg").textContent="কমপক্ষে ৮ অক্ষর দিন।";return}
- if(a!==b){el("passwordMsg").textContent="দুই পাসওয়ার্ড মিলছে না।";return}
- const {error}=await db.auth.updateUser({password:a});
- el("passwordMsg").textContent=error?error.message:"Password পরিবর্তন হয়েছে।";
- if(!error)e.target.reset();
-}
-async function loadUsers(){
- const box=el("userList");box.
+let currentUser=null,currentAccount=null,isAdmin=false,activeSessions={};
+const el=id=>document.getElementById(id);const money=n=>"৳ "+Number(n||0).toFixed(2);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toggleMenu(){const m=el('menuBox');m.style.display=m.style.display==='block'?'none':'block'}
+function hidePages(){['loginPage','registerPage','dashboard'].forEach(id=>el(id).classList.add('hidden'))}
+function showLogin(){hidePages();el('loginPage').classList.remove('hidden');el('menuBox').style.display='none'}
+function showRegister(){hidePages();el('registerPage').classList.remove('hidden');el('menuBox').style.display='none'}
+function showHome(){document.querySelectorAll('#userContent .card').forEach(x=>x.classList.add('hidden'));el('homePanel').classList.remove('hidden');el('menuBox').style.display='none';loadWallet()}
+function phoneEmail(v){v=v.trim();return v.includes('@')?v:v+'@login.videoearnbd.com'}
+function openFeature(name){el('featureTitle').textContent=name;el('featureText').textContent=name+' সুবিধাটি এখনো সংযুক্ত করা হয়নি। Admin-এর প্রয়োজনীয় লিংক/সেটিংস যুক্ত হলে এটি চালু করা যাবে।';panel('feature')}
+function panel(name){document.querySelectorAll('#userContent .card,#adminContent .card').forEach(x=>x.classList.add('hidden'));const map={videos:'videosPanel',withdraw:'withdrawPanel',referral:'referralPanel',history:'historyPanel',profile:'profilePanel',password:'passwordPanel',feature:'featurePanel',adminHome:'adminHomePanel',adminUsers:'adminUsersPanel',adminVideos:'adminVideosPanel',adminWithdraw:'adminWithdrawPanel',adminBonus:'adminBonusPanel'};if(map[name])el(map[name]).classList.remove('hidden');el('menuBox').style.display='none';if(name==='videos')loadVideos();if(name==='withdraw'){loadWallet();loadMyWithdrawals()}if(name==='referral')loadReferral();if(name==='history')loadIncome();if(name==='adminUsers')loadUsers();if(name==='adminVideos')loadAdminVideos();if(name==='adminWithdraw')loadAdminWithdrawals();if(name==='adminBonus')loadBonus()}
+async function registerUser(e){e.preventDefault();const name=el('regName').value.trim(),phone=el('regPhone').value.trim(),password=el('regPassword').value,msg=el('regMsg');if(!/^01[3-9][0-9]{8}$/.test(phone)){msg.textContent='সঠিক বাংলাদেশি মোবাইল নম্বর দিন।';return}if(password.length<8){msg.textContent='পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।';return}msg.textContent='অ্যাকাউন্ট তৈরি হচ্ছে...';const referral=new URLSearchParams(location.search).get('ref')||'';const {error}=await db.auth.signUp({email:phoneEmail(phone),password,options:{data:{full_name:name,phone,referral_code:referral}}});if(error){msg.textContent=error.message;return}msg.textContent='Registration সফল! Admin অনুমোদনের অপেক্ষায় থাকুন।';e.target.reset()}
+async function loginUser(e){e.preventDefault();const msg=el('loginMsg');msg.textContent='Login হচ্ছে...';const {data,error}=await db.auth.signInWithPassword({email:phoneEmail(el('loginPhone').value),password:el('loginPassword').value});if(error){msg.textContent='Login হয়নি: '+error.message;return}await openDashboard(data.user)}
+async function openDashboard(user){currentUser=user;const {data:admin,error:ae}=await db.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();if(ae){el('loginMsg').textContent=ae.message;return}isAdmin=!!admin;currentAccount=null;if(!isAdmin){const {data,error}=await db.from('user_accounts').select('*').eq('user_id',user.id).maybeSingle();if(error||!data){await db.auth.signOut();showLogin();el('loginMsg').textContent='অ্যাকাউন্টের তথ্য পাওয়া যায়নি: '+(error?.message||'No profile');return}currentAccount=data;if(data.status!=='active'){await db.auth.signOut();showLogin();el('loginMsg').textContent=data.status==='pending'?'আপনার ID Admin অনুমোদনের অপেক্ষায় আছে।':'আপনার ID বন্ধ আছে।';return}}
+ hidePages();el('dashboard').classList.remove('hidden');el('guestMenu').classList.add('hidden');el('memberMenu').classList.toggle('hidden',isAdmin);el('adminMenu').classList.toggle('hidden',!isAdmin);el('userContent').classList.toggle('hidden',isAdmin||currentAccount.role!=='user');el('adminContent').classList.toggle('hidden',!isAdmin);el('staffContent').classList.toggle('hidden',isAdmin||currentAccount.role==='user');if(isAdmin){el('dashTitle').textContent='Admin Dashboard';el('dashName').textContent=user.email||'Administrator';el('dashStatus').textContent='Admin';el('dashId').textContent='';el('adminEmail').textContent=user.email||'';panel('adminHome')}else{const name=currentAccount.full_name||'User';const joined=currentAccount.created_at?new Date(currentAccount.created_at).toLocaleDateString('bn-BD'):'—';el('dashTitle').textContent='User Dashboard';el('dashName').textContent=name;el('dashStatus').textContent=currentAccount.status==='active'?'Active':currentAccount.status;el('dashId').textContent='ID: '+(currentAccount.username||user.id.slice(0,8));el('menuName').textContent=name;el('menuStatus').textContent=currentAccount.status==='active'?'Active':currentAccount.status;el('menuId').textContent='ID: '+(currentAccount.username||user.id.slice(0,8));el('menuJoined').textContent='Joined: '+joined;el('profileDetails').innerHTML='<div class="item">নাম: '+esc(name)+'</div><div class="item">ফোন: '+esc(currentAccount.phone||'')+'</div><div class="item">User ID: '+esc(user.id)+'</div><div class="item">Joined: '+esc(joined)+'</div><div class="item">Role: '+esc(currentAccount.role||'user')+'</div><div class="item">Status: '+esc(currentAccount.status||'')+'</div>';if(currentAccount.role==='user'){showHome();loadPrayerTimes()}else{el('staffContent').classList.remove('hidden')}}}
+async function logoutUser(){await db.auth.signOut();currentUser=null;currentAccount=null;isAdmin=false;el('guestMenu').classList.remove('hidden');el('memberMenu').classList.add('hidden');el('adminMenu').classList.add('hidden');showLogin()}
+async function loadWallet(){if(!currentUser)return;const {data,error}=await db.from('wallet_balances').select('balance'
