@@ -40,7 +40,6 @@ button{width:100%;padding:13px;border:0;border-radius:8px;background:#0755c9;col
 </div>
 
 <main>
-
 <section class="card" id="loginPage">
  <h2>Welcome back !</h2>
  <form onsubmit="loginUser(event)">
@@ -65,12 +64,6 @@ button{width:100%;padding:13px;border:0;border-radius:8px;background:#0755c9;col
   <input id="regPhone" placeholder="01XXXXXXXXX" inputmode="numeric" required>
   <label>Password</label>
   <input id="regPassword" type="password" placeholder="Minimum 8 characters" required>
-  <label>Account Type</label>
-  <select id="regRole">
-   <option value="user">General User</option>
-   <option value="trainer">Trainer</option>
-   <option value="group_leader">Group Leader</option>
-  </select>
   <button type="submit">Register</button>
  </form>
  <p style="text-align:center">Already have an account?
@@ -84,6 +77,7 @@ button{width:100%;padding:13px;border:0;border-radius:8px;background:#0755c9;col
   <h2 id="dashTitle">My Dashboard</h2>
   <p id="dashName"></p>
   <p id="dashStatus"></p>
+
   <div id="userContent">
    <p>My Balance</p>
    <div class="balance">৳ 0.00</div>
@@ -93,18 +87,20 @@ button{width:100%;padding:13px;border:0;border-radius:8px;background:#0755c9;col
    <div class="item">👤 My Profile</div>
    <p><small>ভিডিও ও পেমেন্টের সুবিধা পরবর্তী ধাপে যুক্ত হবে।</small></p>
   </div>
+
   <div id="adminContent" class="hidden">
    <h3>Admin Panel — Account Approval</h3>
    <div id="userList">লোড হচ্ছে...</div>
   </div>
+
   <div id="staffContent" class="hidden">
    <h3>Staff Dashboard</h3>
    <p>আপনার নির্ধারিত দায়িত্বের সুবিধাগুলো পরবর্তী ধাপে যুক্ত হবে।</p>
   </div>
+
   <button class="secondary" onclick="logoutUser()">Logout</button>
  </div>
 </section>
-
 </main>
 
 <script>
@@ -116,80 +112,119 @@ function toggleMenu(){
  const m=document.getElementById("menuBox");
  m.style.display=m.style.display==="block"?"none":"block";
 }
+
 function hidePages(){
  ["loginPage","registerPage","dashboard"].forEach(id=>
  document.getElementById(id).classList.add("hidden"));
 }
+
 function showLogin(){
  hidePages();
  document.getElementById("loginPage").classList.remove("hidden");
  document.getElementById("menuBox").style.display="none";
 }
+
 function showRegister(){
  hidePages();
  document.getElementById("registerPage").classList.remove("hidden");
+ document.getElementById("menuBox").style.display="none";
 }
+
 function phoneEmail(value){
  return value.includes("@")?value:value+"@login.videoearnbd.com";
 }
+
 async function registerUser(e){
  e.preventDefault();
+
  const name=document.getElementById("regName").value.trim();
  const phone=document.getElementById("regPhone").value.trim();
  const password=document.getElementById("regPassword").value;
- const role=document.getElementById("regRole").value;
  const msg=document.getElementById("regMsg");
 
  if(!/^01[3-9][0-9]{8}$/.test(phone)){
-  msg.textContent="সঠিক বাংলাদেশি মোবাইল নম্বর দিন।";return;
+  msg.textContent="সঠিক বাংলাদেশি মোবাইল নম্বর দিন।";
+  return;
  }
+
  if(password.length<8){
-  msg.textContent="পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।";return;
+  msg.textContent="পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।";
+  return;
  }
+
  msg.textContent="অ্যাকাউন্ট তৈরি হচ্ছে...";
+
  const {error}=await db.auth.signUp({
   email:phoneEmail(phone),
   password,
-  options:{data:{full_name:name,phone,account_role:role}}
+  options:{
+   data:{
+    full_name:name,
+    phone:phone
+   }
+  }
  });
- if(error){msg.textContent=error.message;return;}
- msg.textContent="Registration সফল! Admin অনুমোদনের অপেক্ষায় থাকুন।";
+
+ if(error){
+  msg.textContent=error.message;
+  return;
+ }
+
+ msg.textContent="Registration সফল! আপনার ID Admin অনুমোদনের অপেক্ষায় আছে।";
  e.target.reset();
 }
+
 async function loginUser(e){
  e.preventDefault();
+
  const phone=document.getElementById("loginPhone").value.trim();
  const password=document.getElementById("loginPassword").value;
  const msg=document.getElementById("loginMsg");
+
  msg.textContent="Login হচ্ছে...";
+
  const {data,error}=await db.auth.signInWithPassword({
-  email:phoneEmail(phone),password
+  email:phoneEmail(phone),
+  password
  });
- if(error){msg.textContent="Login হয়নি: "+error.message;return;}
+
+ if(error){
+  msg.textContent="Login হয়নি: "+error.message;
+  return;
+ }
+
  await openDashboard(data.user);
 }
+
 async function openDashboard(user){
  const {data:admin}=await db.from("admin_users")
  .select("user_id").eq("user_id",user.id).maybeSingle();
 
  let account=null;
+
  if(!admin){
   const result=await db.from("user_accounts")
   .select("full_name,phone,status,role")
   .eq("user_id",user.id).maybeSingle();
+
   account=result.data;
+
   if(result.error || !account){
-   await db.auth.signOut();showLogin();
+   await db.auth.signOut();
+   showLogin();
    document.getElementById("loginMsg").textContent="অ্যাকাউন্টের তথ্য পাওয়া যায়নি।";
    return;
   }
+
   if(account.status!=="active"){
-   await db.auth.signOut();showLogin();
+   await db.auth.signOut();
+   showLogin();
    document.getElementById("loginMsg").textContent=
    account.status==="pending"?"আপনার ID Admin অনুমোদনের অপেক্ষায় আছে।":"আপনার ID বন্ধ আছে।";
    return;
   }
  }
+
  hidePages();
  document.getElementById("dashboard").classList.remove("hidden");
  document.getElementById("adminContent").classList.add("hidden");
@@ -204,6 +239,7 @@ async function openDashboard(user){
  }else{
   document.getElementById("dashName").textContent="নাম: "+account.full_name;
   document.getElementById("dashStatus").textContent="অবস্থা: Active";
+
   if(account.role==="user"){
    document.getElementById("dashTitle").textContent="User Dashboard";
    document.getElementById("userContent").classList.remove("hidden");
@@ -214,48 +250,75 @@ async function openDashboard(user){
   }
  }
 }
+
 async function loadUsers(){
  const box=document.getElementById("userList");
  box.textContent="লোড হচ্ছে...";
+
  const {data,error}=await db.from("user_accounts")
  .select("user_id,full_name,phone,status,role")
  .order("created_at",{ascending:false});
- if(error){box.textContent="তথ্য পাওয়া যায়নি: "+error.message;return;}
+
+ if(error){
+  box.textContent="তথ্য পাওয়া যায়নি: "+error.message;
+  return;
+ }
+
  box.innerHTML="";
- if(!data.length){box.textContent="কোনো অ্যাকাউন্ট নেই।";return;}
+
+ if(!data.length){
+  box.textContent="কোনো অ্যাকাউন্ট নেই।";
+  return;
+ }
+
  data.forEach(u=>{
   const div=document.createElement("div");
   div.className="item";
+
   const info=document.createElement("p");
   info.textContent=(u.full_name||"নাম নেই")+" | "+u.phone+" | "+u.role+" | "+u.status;
   div.appendChild(info);
+
   ["active","inactive","pending"].forEach(status=>{
    const b=document.createElement("button");
    b.textContent=status==="active"?"Active করুন":status==="inactive"?"Inactive করুন":"Pending করুন";
+
    if(status==="inactive")b.className="danger";
    if(status==="pending")b.className="secondary";
+
    b.onclick=()=>changeStatus(u.user_id,status);
    div.appendChild(b);
   });
+
   box.appendChild(div);
  });
 }
+
 async function changeStatus(id,status){
  const {error}=await db.rpc("set_user_status",{
-  target_user_id:id,new_status:status
+  target_user_id:id,
+  new_status:status
  });
- if(error){alert("পরিবর্তন হয়নি: "+error.message);return;}
+
+ if(error){
+  alert("পরিবর্তন হয়নি: "+error.message);
+  return;
+ }
+
  alert("অ্যাকাউন্টের অবস্থা পরিবর্তন হয়েছে।");
  loadUsers();
 }
+
 async function logoutUser(){
  await db.auth.signOut();
  location.reload();
 }
+
 async function restoreSession(){
  const {data}=await db.auth.getSession();
  if(data.session)await openDashboard(data.session.user);
 }
+
 restoreSession();
 </script>
 </body>
