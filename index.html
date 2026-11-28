@@ -142,7 +142,6 @@ a{color:#155eef}
 const SUPABASE_URL="https://mfvesvqvqcwbnidmajbi.supabase.co";
 const SUPABASE_KEY="sb_publishable_pB9Ug4jn7V__Ii070_oH-g_aRxX8u7w";
 
-// আপনার deployed Edge Function-এর নাম
 const CREATE_ACCOUNT_FUNCTION="create-staff-account";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -248,7 +247,6 @@ async function login(){
  if(error)return toast(error.message);
 
  const user=data.user;
-
  const admin=await checkAdmin(user.id);
 
  const {data:profile,error:profileError}=await db
@@ -370,7 +368,6 @@ async function openDashboard(user){
  el("logoutBtn").classList.remove("hidden");
 
  el("welcome").textContent="স্বাগতম, "+(account?.full_name||"Admin");
-
  el("roleText").textContent=isAdmin?"Administrator":(account?.role||"user");
 
  await buildTabs();
@@ -419,8 +416,7 @@ async function buildTabs(){
   `<button class="${currentTab===id?"active":""}" onclick="showTab('${id}')">${name}</button>`
  ).join("");
 }
-
-// SHOW TAB
+ 
 async function showTab(tab){
 
  currentTab=tab;
@@ -828,4 +824,135 @@ async function submitWithdraw(){
 }
 
 // ADMIN WITHDRAWAL
-async functi
+async function withdrawalsPanel(){
+
+ const {data,error}=await db.from("withdrawal_requests")
+  .select("*")
+  .order("created_at",{ascending:false})
+  .limit(300);
+
+ if(error)throw error;
+
+ el("panel").innerHTML=`
+ <h2>Withdrawal Requests</h2>
+ <div class="tablewrap"><table>
+ <tr><th>User</th><th>Number</th><th>Amount</th><th>Status</th><th>Action</th></tr>
+ ${(data||[]).map(w=>`<tr>
+ <td>${esc(w.user_id)}</td>
+ <td>${esc(w.account_number||w.phone||"")}</td>
+ <td>${money(w.amount)}</td>
+ <td>${esc(w.status)}</td>
+ <td>${String(w.status).toLowerCase()==="pending"?
+ `<button onclick="processWithdraw('${w.id}','approved')">Approve</button>
+ <button onclick="processWithdraw('${w.id}','rejected')">Reject</button>`:"—"}</td>
+ </tr>`).join("")}
+ </table></div>`;
+}
+
+async function processWithdraw(id,status){
+
+ if(!isAdmin)return toast("Admin only");
+
+ const {error}=await db.rpc("process_withdrawal",{
+  p_request_id:id,
+  p_status:status
+ });
+
+ if(error)return toast(error.message);
+
+ toast("Withdrawal Status updated");
+ await withdrawalsPanel();
+}
+
+// TEAM / TRAINER
+function teamPanel(){
+
+ el("panel").innerHTML=`
+ <h2>Team Information</h2>
+ <p>আপনার Role: ${esc(account?.role||"")}</p>
+ <p class="muted">সদস্যদের তালিকা দেখানোর জন্য Team membership relationship table প্রয়োজন।</p>`;
+}
+
+// PROFILE
+function profilePanel(){
+
+ el("panel").innerHTML=`
+ <h2>My Profile</h2>
+ <label>নাম</label>
+ <input id="profileName" value="${esc(account?.full_name||"")}">
+ <label>মোবাইল</label>
+ <input value="${esc(account?.phone||"")}" disabled>
+ <label>নতুন Password (ঐচ্ছিক)</label>
+ <input id="profilePass" type="password">
+ <button onclick="saveProfile()">Save Profile</button>`;
+}
+
+async function saveProfile(){
+
+ const name=el("profileName").value.trim();
+ const pass=el("profilePass").value;
+
+ if(pass&&pass.length<6){
+  return toast("Password কমপক্ষে ৬ অক্ষর দিন");
+ }
+
+ const {error}=await db.from("user_accounts")
+  .update({full_name:name})
+  .eq("user_id",currentUser.id);
+
+ if(error)return toast(error.message);
+
+ if(pass){
+
+  const {error:e}=await db.auth.updateUser({password:pass});
+
+  if(e)return toast(e.message);
+ }
+
+ account.full_name=name;
+ toast("Profile Updated");
+}
+
+// SETTINGS
+function settingsPanel(){
+
+ el("panel").innerHTML=`
+ <h2>Admin Settings</h2>
+ <p>Referral Bonus ও অন্যান্য System Settings নিরাপদ Admin-only Database Function দিয়ে পরিচালনা করতে হবে।</p>
+ <div class="notice">Database schema যাচাই না করে Settings পরিবর্তনের ব্যবস্থা চালু করা হয়নি।</div>`;
+}
+
+// SESSION
+async function restoreSession(){
+
+ const {data,error}=await db.auth.getSession();
+
+ if(error)return toast(error.message);
+
+ if(data.session?.user){
+  await openDashboard(data.session.user);
+ }
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+
+ if(event==="SIGNED_OUT"){
+
+  currentUser=null;
+  account=null;
+  isAdmin=false;
+  selectedLoginRole="user";
+
+  el("app").classList.add("hidden");
+  el("auth").classList.remove("hidden");
+  el("logoutBtn").classList.add("hidden");
+
+  showLogin();
+ }
+});
+
+restoreSession();
+
+</script>
+</body>
+</html>
