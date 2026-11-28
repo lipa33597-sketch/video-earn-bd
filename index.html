@@ -158,12 +158,13 @@ async function registerUser(e){
   email:phoneEmail(phone),
   password,
   options:{
-   data:{
+  data:{
     full_name:name,
-    phone:phone
-   }
+    phone:phone,
+    referral_code: new URLSearchParams(window.location.search).get('ref') || ''
   }
- });
+}
+});
 
  if(error){
   msg.textContent=error.message;
