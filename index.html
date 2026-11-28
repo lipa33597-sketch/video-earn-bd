@@ -588,4 +588,12 @@ db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){
   currentUser=null;account=null;isAdmin=false;
   el("app").classList.add("hidden");
-  el("a
+  el("auth").classList.remove("hidden");
+  el("logoutBtn").classList.add("hidden");
+  showLogin();
+ }
+});
+restoreSession();
+</script>
+</body>
+</html>
