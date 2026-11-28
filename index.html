@@ -56,13 +56,19 @@
  <div class="card hidden" id="staffContent"><h2>Staff Dashboard</h2><p>আপনার নির্ধারিত দায়িত্বের সুবিধাগুলো পরবর্তী ধাপে যুক্ত হবে।</p></div>
 </section>
 </main>
-<script>const SUPABASE_URL="https://mfvesvqvqcwbnidmajbi.supabase.co";
+<script>
+const SUPABASE_URL="https://mfvesvqvqcwbnidmajbi.supabase.co";
 const SUPABASE_KEY="sb_publishable_pB9Ug4jn7V__Ii070_oH-g_aRxX8u7w";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let db=null;
+function initSupabaseClient(){
+  if(!window.supabase || typeof window.supabase.createClient!=='function') return false;
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  return true;
+}
 let currentUser=null,currentAccount=null,isAdmin=false,activeSessions={};
 const el=id=>document.getElementById(id);const money=n=>"৳ "+Number(n||0).toFixed(2);
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function toggleMenu(){const m=el('menuBox');m.style.display=m.style.display==='block'?'none':'block'}
+function toggleMenu(){const m=el('menuBox');if(!m)return;m.style.display=getComputedStyle(m).display==='none'?'block':'none'}
 function hidePages(){['loginPage','registerPage','dashboard'].forEach(id=>el(id).classList.add('hidden'))}
 function showLogin(){hidePages();el('loginPage').classList.remove('hidden');el('menuBox').style.display='none'}
 function showRegister(){hidePages();el('registerPage').classList.remove('hidden');el('menuBox').style.display='none'}
@@ -70,9 +76,30 @@ function showHome(){document.querySelectorAll('#userContent .card').forEach(x=>x
 function phoneEmail(v){v=v.trim();return v.includes('@')?v:v+'@login.videoearnbd.com'}
 function openFeature(name){el('featureTitle').textContent=name;el('featureText').textContent=name+' সুবিধাটি এখনো সংযুক্ত করা হয়নি। Admin-এর প্রয়োজনীয় লিংক/সেটিংস যুক্ত হলে এটি চালু করা যাবে।';panel('feature')}
 function panel(name){document.querySelectorAll('#userContent .card,#adminContent .card').forEach(x=>x.classList.add('hidden'));const map={videos:'videosPanel',withdraw:'withdrawPanel',referral:'referralPanel',history:'historyPanel',profile:'profilePanel',password:'passwordPanel',feature:'featurePanel',adminHome:'adminHomePanel',adminUsers:'adminUsersPanel',adminVideos:'adminVideosPanel',adminWithdraw:'adminWithdrawPanel',adminBonus:'adminBonusPanel'};if(map[name])el(map[name]).classList.remove('hidden');el('menuBox').style.display='none';if(name==='videos')loadVideos();if(name==='withdraw'){loadWallet();loadMyWithdrawals()}if(name==='referral')loadReferral();if(name==='history')loadIncome();if(name==='adminUsers')loadUsers();if(name==='adminVideos')loadAdminVideos();if(name==='adminWithdraw')loadAdminWithdrawals();if(name==='adminBonus')loadBonus()}
-async function registerUser(e){e.preventDefault();const name=el('regName').value.trim(),phone=el('regPhone').value.trim(),password=el('regPassword').value,msg=el('regMsg');if(!/^01[3-9][0-9]{8}$/.test(phone)){msg.textContent='সঠিক বাংলাদেশি মোবাইল নম্বর দিন।';return}if(password.length<8){msg.textContent='পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।';return}msg.textContent='অ্যাকাউন্ট তৈরি হচ্ছে...';const referral=new URLSearchParams(location.search).get('ref')||'';const {error}=await db.auth.signUp({email:phoneEmail(phone),password,options:{data:{full_name:name,phone,referral_code:referral}}});if(error){msg.textContent=error.message;return}msg.textContent='Registration সফল! Admin অনুমোদনের অপেক্ষায় থাকুন।';e.target.reset()}
-async function loginUser(e){e.preventDefault();const msg=el('loginMsg');msg.textContent='Login হচ্ছে...';const {data,error}=await db.auth.signInWithPassword({email:phoneEmail(el('loginPhone').value),password:el('loginPassword').value});if(error){msg.textContent='Login হয়নি: '+error.message;return}await openDashboard(data.user)}
+async function registerUser(e){
+ e.preventDefault();
+ const name=el('regName').value.trim(),phone=el('regPhone').value.replace(/[\s-]/g,''),password=el('regPassword').value,msg=el('regMsg');
+ if(!/^01[3-9][0-9]{8}$/.test(phone)){msg.textContent='সঠিক বাংলাদেশি মোবাইল নম্বর দিন (যেমন 017XXXXXXXX)।';return}
+ if(password.length<8){msg.textContent='পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।';return}
+ if(!db && !initSupabaseClient()){msg.textContent='সার্ভার সংযোগ হচ্ছে না। ইন্টারনেট চালু করে পেজ Refresh করুন।';return}
+ const btn=e.submitter;if(btn){btn.disabled=true;btn.textContent='অপেক্ষা করুন...'}
+ msg.textContent='অ্যাকাউন্ট তৈরি হচ্ছে...';
+ try{
+  const referral=new URLSearchParams(location.search).get('ref')||'';
+  const {data,error}=await db.auth.signUp({email:phoneEmail(phone),password,options:{data:{full_name:name,phone,referral_code:referral}}});
+  if(error){msg.textContent='Registration হয়নি: '+error.message;return}
+  msg.textContent='Registration সফল! Admin অনুমোদনের অপেক্ষায় থাকুন।';e.target.reset();
+ }catch(err){msg.textContent='সমস্যা হয়েছে: '+(err.message||'আবার চেষ্টা করুন।')}
+ finally{if(btn){btn.disabled=false;btn.textContent='Register'}}
+}
+async function loginUser(e){
+ e.preventDefault();const msg=el('loginMsg');
+ if(!db && !initSupabaseClient()){msg.textContent='Supabase সংযোগ পাওয়া যাচ্ছে না। ইন্টারনেট চালু করে Refresh করুন।';return}
+ const btn=e.submitter;if(btn){btn.disabled=true;btn.textContent='Login হচ্ছে...'}
+ msg.textContent='Login হচ্ছে...';
+ try{const {data,error}=await db.auth.signInWithPassword({email:phoneEmail(el('loginPhone').value),password:el('loginPassword').value});if(error){msg.textContent='Login হয়নি: '+error.message;return}await openDashboard(data.user)}
+ catch(err){msg.textContent='সমস্যা হয়েছে: '+(err.message||'আবার চেষ্টা করুন।')}
+ finally{if(btn){btn.disabled=false;btn.textContent='Login'}}
+}
 async function openDashboard(user){currentUser=user;const {data:admin,error:ae}=await db.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();if(ae){el('loginMsg').textContent=ae.message;return}isAdmin=!!admin;currentAccount=null;if(!isAdmin){const {data,error}=await db.from('user_accounts').select('*').eq('user_id',user.id).maybeSingle();if(error||!data){await db.auth.signOut();showLogin();el('loginMsg').textContent='অ্যাকাউন্টের তথ্য পাওয়া যায়নি: '+(error?.message||'No profile');return}currentAccount=data;if(data.status!=='active'){await db.auth.signOut();showLogin();el('loginMsg').textContent=data.status==='pending'?'আপনার ID Admin অনুমোদনের অপেক্ষায় আছে।':'আপনার ID বন্ধ আছে।';return}}
- hidePages();el('dashboard').classList.remove('hidden');el('guestMenu').classList.add('hidden');el('memberMenu').classList.toggle('hidden',isAdmin);el('adminMenu').classList.toggle('hidden',!isAdmin);el('userContent').classList.toggle('hidden',isAdmin||currentAccount.role!=='user');el('adminContent').classList.toggle('hidden',!isAdmin);el('staffContent').classList.toggle('hidden',isAdmin||currentAccount.role==='user');if(isAdmin){el('dashTitle').textContent='Admin Dashboard';el('dashName').textContent=user.email||'Administrator';el('dashStatus').textContent='Admin';el('dashId').textContent='';el('adminEmail').textContent=user.email||'';panel('adminHome')}else{const name=currentAccount.full_name||'User';const joined=currentAccount.created_at?new Date(currentAccount.created_at).toLocaleDateString('bn-BD'):'—';el('dashTitle').textContent='User Dashboard';el('dashName').textContent=name;el('dashStatus').textContent=currentAccount.status==='active'?'Active':currentAccount.status;el('dashId').textContent='ID: '+(currentAccount.username||user.id.slice(0,8));el('menuName').textContent=name;el('menuStatus').textContent=currentAccount.status==='active'?'Active':currentAccount.status;el('menuId').textContent='ID: '+(currentAccount.username||user.id.slice(0,8));el('menuJoined').textContent='Joined: '+joined;el('profileDetails').innerHTML='<div class="item">নাম: '+esc(name)+'</div><div class="item">ফোন: '+esc(currentAccount.phone||'')+'</div><div class="item">User ID: '+esc(user.id)+'</div><div class="item">Joined: '+esc(joined)+'</div><div class="item">Role: '+esc(currentAccount.role||'user')+'</div><div class="item">Status: '+esc(currentAccount.status||'')+'</div>';if(currentAccount.role==='user'){showHome();loadPrayerTimes()}else{el('staffContent').classList.remove('hidden')}}}
-async function logoutUser(){await db.auth.signOut();currentUser=null;currentAccount=null;isAdmin=false;el('guestMenu').classList.remove('hidden');el('memberMenu').classList.add('hidden');el('adminMenu').classList.add('hidden');showLogin()}
-async function loadWallet(){if(!currentUser)return;const {data,error}=await db.from('wallet_balances').select('balance'
+ hidePages();el('dashboard').classList.remove('hidden');el('guestMenu').classList.add('hidden');el('memberMenu').classList.toggle('hidden',isAdmin);el('adminMenu').classList.toggle('hidden',!isAdmin);el('userContent').classList.toggle('hidden',isAdmin||currentAccount.role!=='user');el('adminContent').classList.toggle('hidden',!isAdmin);el('staffContent').classList.toggle('hidden',isAdmin||currentAccount.role==='user');if(isAdmin){el('dashTitle').textContent='Admin Dashboard';el('dashName').textContent=user.email||'Administrator';el('dashStatus').textContent='Admin';el('dashId').textContent='';el('adminEmail').textContent=user.email||'';panel('adminHome')}else{const name=currentAccount.full_name||'User';const joined=currentAccount.created_at?new Date(currentAccount.created_at).toLocaleDateString('bn-BD'):'—';el('dashTitle').textContent='User Dashboard';el('dashName').textContent=name;el('dashStatus').textContent=currentAccount.status==='active'?'Active':currentAccount.status;el('dashId').textContent='ID: '+(currentAccount.username||user.id.slice(0,8));el('menuName').textContent=name;el('menuStatus').textContent=currentAccount.status==='active'?'Active':currentAccoun
