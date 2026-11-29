@@ -2,6 +2,14 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
+ <script>
+window.addEventListener("error", function(e) {
+  alert("JavaScript Error: " + e.message + " | Line: " + e.lineno);
+});
+window.addEventListener("unhandledrejection", function(e) {
+  alert("Promise Error: " + e.reason);
+});
+ </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Video Earn BD</title>
