@@ -359,6 +359,7 @@ async function buildTabs(){
   ];
  }
 
+ items.push(["logout","লগ আউট"]);
  el("tabs").innerHTML = items.map(([id,name]) =>
   `<button class="${currentTab===id?"active":""}"
    onclick="showTab('${id}');el('menuDrawer').style.display='none'">
