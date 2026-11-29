@@ -457,7 +457,7 @@ async function homePanel(){
  }else{
   el("panel").innerHTML="<h2>User Dashboard</h2><p>ভিডিও দেখে আয় শুরু করতে Videos নির্বাচন করুন।</p>";
  }
-
+}
  async function createAccount(){
  if(!isAdmin)return toast("Admin permission required");
  const name=el("newName").value.trim();
