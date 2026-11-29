@@ -6,46 +6,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Video Earn BD</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-window.addEventListener("error", function(e) {
-  alert("JavaScript Error: " + e.message + " | Line: " + e.lineno);
-});
-
-window.addEventListener("unhandledrejection", function(e) {
-  alert("Promise Error: " + e.reason);
-});
-</script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5fb;color:#172b4d;font-family:Arial,sans-serif}
-header{
- background:linear-gradient(120deg,#092b62,#1769e8);
- color:white;padding:15px;display:flex;
- justify-content:space-between;align-items:center;
- position:relative
-}
+header{background:linear-gradient(120deg,#092b62,#1769e8);color:white;padding:15px;display:flex;justify-content:space-between;align-items:center;position:relative}
 header button{background:#ffffff22;color:white}
 .menu-btn{font-size:23px;padding:6px 13px}
-.menu-box{
- display:none;position:absolute;right:12px;top:65px;
- background:white;padding:12px;border-radius:12px;
- box-shadow:0 4px 18px #0002;z-index:100;min-width:200px
-}
-.menu-box button{
- display:block;width:100%;text-align:left;margin:5px 0;
- background:#edf3ff;color:#123d80
-}
+.menu-box{display:none;position:absolute;right:12px;top:65px;background:white;padding:12px;border-radius:12px;box-shadow:0 4px 18px #0002;z-index:100;min-width:200px}
+.menu-box button{display:block;width:100%;text-align:left;margin:5px 0;background:#edf3ff;color:#123d80}
 main{max-width:1000px;margin:20px auto;padding:12px}
 .card{background:white;border-radius:15px;padding:18px;margin:12px 0;box-shadow:0 3px 15px #102a5610}
 h2{margin-top:0}
-input,select,textarea{
- width:100%;padding:12px;margin:7px 0 13px;
- border:1px solid #ccd5e2;border-radius:9px;font-size:15px
-}
-button{
- background:#155eef;color:white;border:0;border-radius:9px;
- padding:11px 15px;font-weight:bold;cursor:pointer;margin:3px
-}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ccd5e2;border-radius:9px;font-size:15px}
+button{background:#155eef;color:white;border:0;border-radius:9px;padding:11px 15px;font-weight:bold;cursor:pointer;margin:3px}
 button:disabled{opacity:.5}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
 .tabs button{white-space:nowrap;background:#dce8ff;color:#164ca0}
@@ -56,20 +29,16 @@ button:disabled{opacity:.5}
 .stat strong{display:block;font-size:22px;color:#155eef;margin-top:7px}
 .muted{color:#667085;font-size:13px}
 .video{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:12px 0}
-.video iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:9px}
+.video iframe,.video video{width:100%;aspect-ratio:16/9;border:0;border-radius:9px;background:#000}
 table{width:100%;border-collapse:collapse;font-size:13px}
 td,th{padding:9px;border-bottom:1px solid #e5e7eb;text-align:left}
 .tablewrap{overflow-x:auto}
 .notice{padding:12px;background:#fff5d9;border-radius:9px;margin:10px 0;color:#815400}
-#toast{
- display:none;position:fixed;bottom:15px;left:5%;width:90%;
- background:#172b4d;color:white;padding:13px;border-radius:10px;z-index:110
-}
+#toast{display:none;position:fixed;bottom:15px;left:5%;width:90%;background:#172b4d;color:white;padding:13px;border-radius:10px;z-index:110}
 a{color:#155eef}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -88,70 +57,50 @@ a{color:#155eef}
 </div>
 
 <main>
-
 <section id="auth">
-
  <div class="card" id="loginBox">
   <h2 id="loginTitle">User Login</h2>
   <p class="muted">আপনার অ্যাকাউন্টে Login করুন</p>
-
   <label>মোবাইল নম্বর</label>
   <input id="loginPhone" placeholder="01XXXXXXXXX">
-
   <label>Password</label>
   <input id="loginPassword" type="password" placeholder="Password">
-
   <button style="width:100%" onclick="login()">Login</button>
-
   <p>অ্যাকাউন্ট নেই? <a href="#" onclick="showRegister();return false">Register করুন</a></p>
  </div>
 
  <div class="card hidden" id="registerBox">
   <h2>Create Account</h2>
-
   <label>আপনার নাম</label>
   <input id="regName" placeholder="পূর্ণ নাম">
-
   <label>মোবাইল নম্বর</label>
   <input id="regPhone" placeholder="01XXXXXXXXX">
-
   <label>Password</label>
   <input id="regPassword" type="password" placeholder="কমপক্ষে ৬ অক্ষর">
-
   <label>Referral Code (ঐচ্ছিক)</label>
   <input id="regReferral" placeholder="Referral Code">
-
   <button style="width:100%" onclick="register()">Register</button>
-
   <p>আগে অ্যাকাউন্ট আছে? <a href="#" onclick="showLogin();return false">Login করুন</a></p>
  </div>
-
 </section>
 
 <section id="app" class="hidden">
-
  <div class="card">
   <h2 id="welcome">Dashboard</h2>
   <p id="roleText" class="muted"></p>
   <div class="grid" id="stats"></div>
  </div>
-
  <div class="tabs" id="tabs"></div>
  <div class="card" id="panel">Loading...</div>
-
 </section>
-
 </main>
 
 <div id="toast"></div>
 
 <script>
-
 const SUPABASE_URL="https://mfvesvqvqcwbnidmajbi.supabase.co";
 const SUPABASE_KEY="sb_publishable_pB9Ug4jn7V__Ii070_oH-g_aRxX8u7w";
-
 const CREATE_ACCOUNT_FUNCTION="smart-api";
-
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null,account=null,isAdmin=false,currentTab="home";
@@ -160,57 +109,39 @@ let selectedLoginRole="user";
 
 const el=id=>document.getElementById(id);
 const money=n=>"৳"+Number(n||0).toFixed(2);
-
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 
 function toast(msg){
- el("toast").textContent=msg;
+ el("toast").textContent=String(msg);
  el("toast").style.display="block";
  setTimeout(()=>el("toast").style.display="none",3500);
 }
 
-// ROLE MENU
 function toggleMenu(){
  const menu=el("menuBox");
  menu.style.display=menu.style.display==="block"?"none":"block";
 }
 
 function menuLogin(role){
-
  if(currentUser){
   toast("আগে Logout করুন");
   el("menuBox").style.display="none";
   return;
  }
-
  selectedLoginRole=role;
  el("menuBox").style.display="none";
-
  el("auth").classList.remove("hidden");
  el("app").classList.add("hidden");
-
  showLogin();
-
- const titles={
-  admin:"Admin Login",
-  trainer:"Trainer Login",
-  team_leader:"Team Leader Login",
-  user:"User Login"
- };
-
+ const titles={admin:"Admin Login",trainer:"Trainer Login",team_leader:"Team Leader Login",user:"User Login"};
  el("loginTitle").textContent=titles[role];
- toast(titles[role]+" নির্বাচন করা হয়েছে");
 }
 
 function normalizeRole(role){
  role=String(role||"user").toLowerCase().trim();
-
- if(role==="team leader"||role==="group_leader"||role==="teamleader"){
-  return "team_leader";
- }
-
+ if(["team leader","group_leader","teamleader"].includes(role))return "team_leader";
  return role;
 }
 
@@ -221,14 +152,7 @@ function phoneEmail(phone){
 function showLogin(){
  el("loginBox").classList.remove("hidden");
  el("registerBox").classList.add("hidden");
-
- const titles={
-  admin:"Admin Login",
-  trainer:"Trainer Login",
-  team_leader:"Team Leader Login",
-  user:"User Login"
- };
-
+ const titles={admin:"Admin Login",trainer:"Trainer Login",team_leader:"Team Leader Login",user:"User Login"};
  el("loginTitle").textContent=titles[selectedLoginRole]||"User Login";
 }
 
@@ -237,31 +161,19 @@ function showRegister(){
  el("registerBox").classList.remove("hidden");
 }
 
-// LOGIN
 async function login(){
-
  const phone=el("loginPhone").value.trim();
  const password=el("loginPassword").value;
+ if(!phone||!password)return toast("মোবাইল ও Password দিন");
 
- if(!phone||!password){
-  return toast("মোবাইল ও Password দিন");
- }
-
- const {data,error}=await db.auth.signInWithPassword({
-  email:phoneEmail(phone),
-  password
- });
-
+ const {data,error}=await db.auth.signInWithPassword({email:phoneEmail(phone),password});
  if(error)return toast(error.message);
 
  const user=data.user;
  const admin=await checkAdmin(user.id);
 
- const {data:profile,error:profileError}=await db
-  .from("user_accounts")
-  .select("*")
-  .eq("user_id",user.id)
-  .maybeSingle();
+ const {data:profile,error:profileError}=await db.from("user_accounts")
+  .select("*").eq("user_id",user.id).maybeSingle();
 
  if(profileError){
   await db.auth.signOut();
@@ -269,39 +181,25 @@ async function login(){
  }
 
  const actualRole=admin?"admin":normalizeRole(profile?.role||"user");
-
  if(actualRole!==selectedLoginRole){
   await db.auth.signOut();
   return toast("আপনার Account এই Login Role-এর নয়!");
  }
-
  await openDashboard(user);
 }
 
-// REGISTRATION
 async function register(){
-
  const name=el("regName").value.trim();
  const phone=el("regPhone").value.trim();
  const password=el("regPassword").value;
  const referral=el("regReferral").value.trim();
 
- if(!name||!phone||password.length<6){
-  return toast("সঠিক তথ্য দিন। Password কমপক্ষে ৬ অক্ষর হতে হবে।");
- }
+ if(!name||!phone||password.length<6)return toast("সঠিক তথ্য দিন। Password কমপক্ষে ৬ অক্ষর হতে হবে।");
 
- const {data,error}=await db.auth.signUp({
-  email:phoneEmail(phone),
-  password,
-  options:{
-   data:{
-    full_name:name,
-    phone:phone,
-    referral_code:referral
-   }
-  }
+ const {error}=await db.auth.signUp({
+  email:phoneEmail(phone),password,
+  options:{data:{full_name:name,phone:phone,referral_code:referral}}
  });
-
  if(error)return toast(error.message);
 
  toast("Registration সম্পন্ন। প্রয়োজন হলে Email confirmation করুন।");
@@ -309,60 +207,40 @@ async function register(){
  showLogin();
 }
 
-// LOGOUT
 async function logout(){
-
  await db.auth.signOut();
-
- currentUser=null;
- account=null;
- isAdmin=false;
- selectedLoginRole="user";
-
+ currentUser=null;account=null;isAdmin=false;selectedLoginRole="user";
  el("app").classList.add("hidden");
  el("auth").classList.remove("hidden");
  el("logoutBtn").classList.add("hidden");
-el("menuBtn").classList.remove("hidden");
+ el("menuBtn").classList.remove("hidden");
+ el("menuBox").style.display="none";
  showLogin();
 }
 
-// ADMIN CHECK
-async function checkAdmin(uid) {
-  const { data, error } = await db.rpc("is_current_user_admin");
-
-  if (error) {
-    console.error("Admin check error:", error);
-    return false;
-  }
-
-  return data === true;
+async function checkAdmin(uid){
+ const {data,error}=await db.rpc("is_current_user_admin");
+ if(error){console.error("Admin check error:",error);return false;}
+ return data===true;
 }
 
-// DASHBOARD
 async function openDashboard(user){
-
  currentUser=user;
  isAdmin=await checkAdmin(user.id);
 
  const {data,error}=await db.from("user_accounts")
-  .select("*")
-  .eq("user_id",user.id)
-  .maybeSingle();
+  .select("*").eq("user_id",user.id).maybeSingle();
 
- if(error){
-  toast("Account Error: "+error.message);
-  return;
- }
-
+ if(error){toast("Account Error: "+error.message);return;}
  account=data;
 
  if(!isAdmin&&!account){
   toast("Account record পাওয়া যায়নি। Admin-এর সাথে যোগাযোগ করুন।");
   return;
  }
-
  if(!isAdmin&&String(account.status).toLowerCase()!=="active"){
   await db.auth.signOut();
+  currentUser=null;
   toast("আপনার ID Active নয়।");
   return;
  }
@@ -371,8 +249,7 @@ async function openDashboard(user){
  el("app").classList.remove("hidden");
  el("logoutBtn").classList.remove("hidden");
  el("menuBtn").classList.add("hidden");
-el("menuBox").style.display="none";
-
+ el("menuBox").style.display="none";
  el("welcome").textContent="স্বাগতম, "+(account?.full_name||"Admin");
  el("roleText").textContent=isAdmin?"Administrator":(account?.role||"user");
 
@@ -380,59 +257,30 @@ el("menuBox").style.display="none";
  await showTab("home");
 }
 
-// TABS
 async function buildTabs(){
-
- let role=isAdmin?"admin":normalizeRole(account?.role||"user");
+ const role=isAdmin?"admin":normalizeRole(account?.role||"user");
  let items=[];
 
  if(isAdmin){
-
-  items=[
-   ["home","Overview"],
-   ["create","Create ID"],
-   ["users","Manage IDs"],
-   ["videos","Videos"],
-   ["withdrawals","Withdrawals"],
-   ["settings","Settings"]
-  ];
-
+  items=[["home","Overview"],["create","Create ID"],["users","Manage IDs"],["videos","Videos"],["withdrawals","Withdrawals"],["settings","Settings"]];
  }else if(role==="team_leader"||role==="trainer"){
-
-  items=[
-   ["home","Overview"],
-   ["team","My Team"],
-   ["profile","Profile"]
-  ];
-
+  items=[["home","Overview"],["team","My Team"],["profile","Profile"]];
  }else{
-
-  items=[
-   ["home","Home"],
-   ["videos","Videos"],
-   ["wallet","Wallet"],
-   ["history","History"],
-   ["referral","Referral"],
-   ["withdraw","Withdraw"],
-   ["profile","Profile"]
-  ];
+  items=[["home","Home"],["videos","Videos"],["wallet","Wallet"],["history","History"],["referral","Referral"],["withdraw","Withdraw"],["profile","Profile"]];
  }
 
  el("tabs").innerHTML=items.map(([id,name])=>
   `<button class="${currentTab===id?"active":""}" onclick="showTab('${id}')">${name}</button>`
  ).join("");
 }
- 
-async function showTab(tab){
 
+async function showTab(tab){
  currentTab=tab;
  await buildTabs();
-
  const p=el("panel");
  p.innerHTML="Loading...";
 
  try{
-
   if(tab==="home")return await homePanel();
   if(tab==="create")return createPanel();
   if(tab==="users")return await usersPanel();
@@ -445,35 +293,21 @@ async function showTab(tab){
   if(tab==="team")return teamPanel();
   if(tab==="profile")return profilePanel();
   if(tab==="settings")return settingsPanel();
-
  }catch(e){
-
-  p.innerHTML=`<div class="notice">Error: ${esc(e.message||e)}<br>Supabase table, column অথবা RPC যাচাই করুন।</div>`;
-
+  p.innerHTML=`<div class="notice">Error: ${esc(e.message||e)}<br>Database table, column অথবা RPC যাচাই করুন।</div>`;
  }
 }
 
-// BALANCE
 async function getBalance(){
-
  const {data,error}=await db.from("wallet_balances")
-  .select("*")
-  .eq("user_id",currentUser.id)
-  .maybeSingle();
-
+  .select("*").eq("user_id",currentUser.id).maybeSingle();
  if(error)throw error;
-
  return Number(data?.balance??data?.available_balance??0);
 }
 
-// HOME
 async function homePanel(){
-
  let balance=0;
-
- if(!isAdmin){
-  try{balance=await getBalance()}catch(e){}
- }
+ if(!isAdmin){try{balance=await getBalance();}catch(e){}}
 
  el("stats").innerHTML=`
  <div class="stat">Balance<strong>${money(balance)}</strong></div>
@@ -481,24 +315,13 @@ async function homePanel(){
  <div class="stat">Status<strong>${esc(isAdmin?"ADMIN":account?.status||"Active")}</strong></div>
  <div class="stat">Phone<strong>${esc(account?.phone||"—")}</strong></div>`;
 
- if(isAdmin){
-
-  el("panel").innerHTML="<h2>Admin Dashboard</h2><p>সকল User ID, ভিডিও এবং Withdrawal পরিচালনা করুন।</p>";
-
- }else if(["team_leader","trainer"].includes(normalizeRole(account?.role))){
-
-  el("panel").innerHTML="<h2>Team Dashboard</h2><p>আপনার Team তথ্য দেখতে My Team নির্বাচন করুন।</p>";
-
- }else{
-
-  el("panel").innerHTML="<h2>User Dashboard</h2><p>ভিডিও দেখে আয় শুরু করতে Videos নির্বাচন করুন।</p>";
-
- }
+ if(isAdmin)el("panel").innerHTML="<h2>Admin Dashboard</h2><p>সকল User ID, ভিডিও এবং Withdrawal পরিচালনা করুন।</p>";
+ else if(["team_leader","trainer"].includes(normalizeRole(account?.role)))el("panel").innerHTML="<h2>Team Dashboard</h2><p>আপনার Team তথ্য দেখতে My Team নির্বাচন করুন।</p>";
+ else el("panel").innerHTML="<h2>User Dashboard</h2><p>ভিডিও দেখে আয় শুরু করতে Videos নির্বাচন করুন।</p>";
 }
 
-// CREATE ACCOUNT
 function createPanel(){
-
+ if(!isAdmin)return toast("Admin permission required");
  el("panel").innerHTML=`
  <h2>নতুন ID তৈরি করুন</h2>
  <label>পূর্ণ নাম</label><input id="newName">
@@ -514,136 +337,93 @@ function createPanel(){
 }
 
 async function createAccount(){
-
  if(!isAdmin)return toast("Admin permission required");
-
  const name=el("newName").value.trim();
  const phone=el("newPhone").value.trim();
  const password=el("newPassword").value;
  const role=el("newRole").value;
-
- if(!name||!phone||password.length<6){
-  return toast("সব তথ্য সঠিকভাবে দিন");
- }
+ if(!name||!phone||password.length<6)return toast("সব তথ্য সঠিকভাবে দিন");
 
  const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError||!session?.access_token)return toast("Admin login session পাওয়া যায়নি");
 
-if(sessionError || !session?.access_token){
-  return toast("Admin login session পাওয়া যায়নি");
-}
-
-const {data,error}=await db.functions.invoke(CREATE_ACCOUNT_FUNCTION,{
+ const {data,error}=await db.functions.invoke(CREATE_ACCOUNT_FUNCTION,{
   body:{name,phone,password,role},
-  headers:{
-    Authorization:"Bearer "+session.access_token
-  }
-});
+  headers:{Authorization:"Bearer "+session.access_token}
+ });
 
-if (error) {
-  let details = error.message;
+ if(error){
+  let details=error.message;
+  try{const response=await error.context.json();details=response.error||JSON.stringify(response);}catch(e){}
+  console.error("Create ID failed:",details);
+  return toast("ID তৈরি হয়নি: "+details);
+ }
+ toast(data?.message||"ID তৈরি হয়েছে");
+}
+  
+async function updateMainAdmin(){
+ const password=prompt("নতুন Admin Password দিন (কমপক্ষে ৮ অক্ষর):");
+ if(!password||password.length<8)return toast("কমপক্ষে ৮ অক্ষরের Password দিন");
 
-  try {
-    const response = await error.context.json();
-    details = response.error || JSON.stringify(response);
-  } catch (e) {
-    console.error("Function error:", error);
-  }
+ const {data:sessionData}=await db.auth.getSession();
+ const session=sessionData.session;
+ if(!session)return toast("আগে Backup Admin দিয়ে Login করুন");
 
-    console.error("Create ID failed:", details);
-  return toast("ID তৈরি হয়নি: " + details);
+ const {data,error}=await db.functions.invoke("update-main-admin",{
+  body:{email:"samimyt300@gmail.com",phone:"01644925789",password},
+  headers:{Authorization:"Bearer "+session.access_token}
+ });
+
+ if(error){
+  let details=error.message;
+  try{const response=await error.context.json();details=response.error||JSON.stringify(response);}catch(e){}
+  return toast("পরিবর্তন হয়নি: "+details);
+ }
+ toast(data?.message||"Main Admin আপডেট হয়েছে");
 }
 
-toast(data?.message || "ID তৈরি হয়েছে");
-
-}
-async function updateMainAdmin() {
-  const password = prompt("নতুন Admin Password দিন (কমপক্ষে ৮ অক্ষর):");
-
-  if (!password || password.length < 8) {
-    return toast("কমপক্ষে ৮ অক্ষরের Password দিন");
-  }
-
-  const { data: sessionData } = await db.auth.getSession();
-  const session = sessionData.session;
-
-  if (!session) return toast("আগে Backup Admin দিয়ে Login করুন");
-
-  const { data, error } = await db.functions.invoke("update-main-admin", {
-    body: {
-      email: "samimyt300@gmail.com",
-      phone: "01644925789",
-      password
-    },
-    headers: {
-      Authorization: "Bearer " + session.access_token
-    }
-  });
-
-  if (error) {
-    let details = error.message;
-    try {
-      const response = await error.context.json();
-      details = response.error || JSON.stringify(response);
-    } catch (_) {}
-    return toast("পরিবর্তন হয়নি: " + details);
-  }
-
-  toast(data?.message || "Main Admin আপডেট হয়েছে");
-}
 // USER MANAGEMENT
 async function usersPanel(){
+ if(!isAdmin)return toast("Admin only");
 
  const {data,error}=await db.from("user_accounts")
-  .select("*")
-  .order("created_at",{ascending:false})
-  .limit(300);
-
+  .select("*").order("created_at",{ascending:false}).limit(300);
  if(error)throw error;
 
  cachedUsers=data||[];
-
  el("panel").innerHTML=`
  <h2>Manage Accounts</h2>
  <input id="searchUser" placeholder="নাম বা ফোন দিয়ে খুঁজুন" oninput="filterUsers()">
  <div id="userRows"></div>`;
-
  renderUsers(cachedUsers);
 }
 
 function renderUsers(rows){
-
  el("userRows").innerHTML=rows.length?
  `<div class="tablewrap"><table>
  <tr><th>Name</th><th>Phone</th><th>Role</th><th>Status</th><th>Action</th></tr>
  ${rows.map(u=>`<tr>
- <td>${esc(u.full_name)}</td>
- <td>${esc(u.phone)}</td>
- <td>${esc(u.role||"user")}</td>
- <td>${esc(u.status)}</td>
+ <td>${esc(u.full_name)}</td><td>${esc(u.phone)}</td>
+ <td>${esc(u.role||"user")}</td><td>${esc(u.status)}</td>
  <td><button onclick="changeStatus('${u.user_id}','${u.status==="active"?"inactive":"active"}')">${u.status==="active"?"Deactivate":"Activate"}</button></td>
- </tr>`).join("")}</table></div>`:"কোনো User পাওয়া যায়নি";
+ </tr>`).join("")}
+ </table></div>`:"কোনো User পাওয়া যায়নি";
 }
 
 function filterUsers(){
-
  const q=el("searchUser").value.toLowerCase();
-
  renderUsers(cachedUsers.filter(u=>
-  [u.full_name,u.phone,u.role,u.status].some(v=>
-   String(v||"").toLowerCase().includes(q)
-  )
+  [u.full_name,u.phone,u.role,u.status].some(v=>String(v||"").toLowerCase().includes(q))
  ));
 }
 
 async function changeStatus(uid,status){
-
  if(!isAdmin)return toast("Admin only");
 
- const {error}=await db.rpc("set_user_status", {
-  target_user_id: userId,
-  new_status: status
-});
-
+ const {error}=await db.rpc("set_user_status",{
+  target_user_id:uid,
+  new_status:status
+ });
  if(error)return toast(error.message);
 
  toast("Status পরিবর্তন হয়েছে");
@@ -652,19 +432,14 @@ async function changeStatus(uid,status){
 
 // VIDEO MANAGEMENT
 async function userVideos(){
-
  const {data,error}=await db.from("video_tasks")
-  .select("*")
-  .order("created_at",{ascending:false});
-
+  .select("*").eq("is_active",true).order("created_at",{ascending:false});
  if(error)throw error;
 
  cachedVideos=data||[];
-
  el("panel").innerHTML=`
  <h2>ভিডিও দেখে আয় করুন</h2>
  <div id="videoRows"></div>`;
-
  renderVideos();
 }
 
@@ -673,393 +448,276 @@ function getVideoUrl(v){
 }
 
 function embedUrl(url){
-
  try{
-
   const u=new URL(url);
-
-  if(u.hostname.includes("youtu.be")){
-   return "https://www.youtube.com/embed/"+u.pathname.slice(1);
-  }
-
+  if(u.hostname.includes("youtu.be"))return "https://www.youtube.com/embed/"+u.pathname.slice(1);
   if(u.hostname.includes("youtube.com")){
-
    const id=u.searchParams.get("v");
-
    if(id)return "https://www.youtube.com/embed/"+id;
-
    if(u.pathname.includes("/embed/"))return url;
   }
-
   return url;
-
- }catch(e){
-  return url;
- }
+ }catch(e){return url;}
 }
 
 function renderVideos(){
+ const container=el("videoRows");
+ if(!container)return;
 
- el("videoRows").innerHTML=cachedVideos.length?
- cachedVideos.map(v=>`
- <div class="video">
- <h3>${esc(v.title||"Video Task")}</h3>
- <p>${esc(v.description||"")}</p>
- <iframe src="${esc(embedUrl(getVideoUrl(v)))}" allowfullscreen></iframe>
- <p>Reward: <b>${money(v.reward_amount??v.reward)}</b></p>
- <button onclick="claimReward('${v.id}')">Claim Reward</button>
- </div>`).join(""):"এখন কোনো ভিডিও নেই";
+ container.innerHTML=cachedVideos.length?
+ cachedVideos.map(v=>{
+  const url=getVideoUrl(v);
+  const isMp4=/\.mp4($|\?)/i.test(url);
+  const player=isMp4
+   ?`<video controls playsinline preload="metadata" src="${esc(url)}"></video>`
+   :`<iframe src="${esc(embedUrl(url))}" allowfullscreen></iframe>`;
+
+  return `<div class="video">
+   <h3>${esc(v.title||"Video Task")}</h3>
+   <p>${esc(v.description||"")}</p>
+   ${player}
+   <p>Reward: <b>${money(v.reward??v.reward_amount)}</b></p>
+   <button onclick="claimReward('${v.id}')">Claim Reward</button>
+  </div>`;
+ }).join(""):"এখন কোনো Active ভিডিও নেই";
 }
 
 async function claimReward(id){
-
- const {error}=await db.rpc("claim_video_reward",{
-  p_video_id:id
- });
-
+ const {error}=await db.rpc("claim_video_reward",{p_video_id:id});
  if(error)return toast(error.message);
-
  toast("Reward claim request সম্পন্ন");
 }
 
-// ADMIN VIDEO
+// ADMIN VIDEO MANAGEMENT
+async function adminVideos(){
+ if(!isAdmin)return toast("Admin only");
 
-async function adminVideos() {
-  if (!isAdmin) return toast("Admin only");
-
-  const { data, error } = await db
-    .from("video_tasks")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) return toast(error.message);
-
-  cachedVideos = data || [];
-
-  el("panel").innerHTML = `
-    <h2>Video Management</h2>
-
-    <label>ভিডিওর নাম</label>
-    <input id="vTitle" placeholder="ভিডিওর নাম">
-
-    <label>ভিডিও নির্বাচন করুন (MP4)</label>
-    <input id="vFile" type="file" accept="video/mp4">
-
-    <label>Description</label>
-    <textarea id="vDesc"></textarea>
-
-    <label>Reward Amount</label>
-    <input id="vReward" type="number" min="0" step="0.01">
-
-    <button onclick="saveVideo()">Upload Video</button>
-
-    <hr>
-    <div id="adminVideoRows"></div>
-  `;
-
-  el("adminVideoRows").innerHTML = cachedVideos.map(v => `
-    <div class="video">
-      <b>${esc(v.title)}</b>
-      <button onclick="deleteVideo('${v.id}')">Delete</button>
-    </div>
-  `).join("");
-}
-
-async function saveVideo() {
-alert("Save Video Button কাজ করছে");  
- f (!isAdmin) return toast("Admin only");
-
-  const title = el("vTitle").value.trim();
-  const file = el("vFile").files[0];
-  const description = el("vDesc").value.trim();
-  const reward = Number(el("vReward").value);
-
-  if (!title || !file || !Number.isFinite(reward) || reward < 0) {
-    return toast("সব তথ্য সঠিকভাবে দিন");
-  }
-
-  if (file.type !== "video/mp4") {
-    return toast("শুধু MP4 ভিডিও আপলোড করুন");
-  }
-
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const path = `${Date.now()}-${safeName}`;
-
-  toast("ভিডিও Upload হচ্ছে...");
-
-  const { error: uploadError } = await db.storage
-    .from("video-files")
-    .upload(path, file, { contentType: "video/mp4" });
-
-  if (uploadError) return toast(uploadError.message);
-
-  const { data: urlData } = db.storage
-    .from("video-files")
-    .getPublicUrl(path);
-
-  const { error } = await db.from("video_tasks").insert({
-    title,
-    description,
-    video_url: urlData.publicUrl,
-    reward,
-    is_active: true
-  });
-
-  if (error) {
-    await db.storage.from("video-files").remove([path]);
-    return toast(error.message);
-  }
-
-  toast("ভিডিও Upload সফল হয়েছে");
-  await adminVideos();
-}
-
-async function deleteVideo(id) {
-  if (!isAdmin || !confirm("ভিডিও Delete করবেন?")) return;
-
-  const video = cachedVideos.find(v => String(v.id) === String(id));
-  if (!video) return toast("ভিডিও পাওয়া যায়নি");
-
-  const marker = "/storage/v1/object/public/video-files/";
-  const path = video.video_url.split(marker)[1];
-
-  if (path) {
-    const { error: storageError } = await db.storage
-      .from("video-files").remove([decodeURIComponent(path)]);
-
-    if (storageError) return toast(storageError.message);
-  }
-
-  const { error } = await db
-    .from("video_tasks")
-    .delete()
-    .eq("id", id);
-
-  if (error) return toast(error.message);
-
-  toast("ভিডিও Delete হয়েছে");
-  await adminVideos();
-}
-
-// WALLET
-async function walletPanel(){
-
- const balance=await getBalance();
-
- el("panel").innerHTML=`
- <h2>My Wallet</h2>
- <div class="stat">Available Balance<strong>${money(balance)}</strong></div>
- <button onclick="showTab('withdraw')">Withdraw Money</button>`;
-}
-
-// HISTORY
-async function historyPanel(){
-
- const {data,error}=await db.from("income_transactions")
-  .select("*")
-  .eq("user_id",currentUser.id)
-  .order("created_at",{ascending:false})
-  .limit(100);
-
+ const {data,error}=await db.from("video_tasks")
+  .select("*").order("created_at",{ascending:false});
  if(error)throw error;
 
+ cachedVideos=data||[];
  el("panel").innerHTML=`
- <h2>Income History</h2>
- <div class="tablewrap"><table>
- <tr><th>Date</th><th>Details</th><th>Amount</th></tr>
- ${(data||[]).map(x=>`<tr>
- <td>${esc(x.created_at?new Date(x.created_at).toLocaleString():"—")}</td>
- <td>${esc(x.description||x.type||"Income")}</td>
- <td>${money(x.amount)}</td>
- </tr>`).join("")}
- </table></div>`;
+ <h2>Video Management</h2>
+ <label>ভিডিওর নাম</label><input id="vTitle" placeholder="ভিডিওর নাম">
+ <label>ভিডিও নির্বাচন করুন (MP4)</label><input id="vFile" type="file" accept="video/mp4,.mp4">
+ <label>Description</label><textarea id="vDesc"></textarea>
+ <label>Reward Amount</label><input id="vReward" type="number" min="0" step="0.01">
+ <button onclick="saveVideo()">Upload Video</button>
+ <hr><h3>আপলোড করা ভিডিও</h3>
+ <div id="adminVideoRows"></div>`;
+
+ renderAdminVideos();
 }
 
-// REFERRAL
-function referralPanel(){
+function renderAdminVideos(){
+ const box=el("adminVideoRows");
+ if(!box)return;
 
- const code=account?.referral_code||"";
-
- el("panel").innerHTML=`
- <h2>Referral Program</h2>
- <p>আপনার Referral Code:</p>
- <div class="stat"><strong>${esc(code||"Code পাওয়া যায়নি")}</strong></div>
- <button onclick="copyReferral()">Copy Referral Code</button>`;
+ box.innerHTML=cachedVideos.length?cachedVideos.map(v=>`
+ <div class="video">
+  <b>${esc(v.title)}</b>
+  <p>${esc(v.description||"")}</p>
+  <p>Reward: ${money(v.reward)}</p>
+  <button onclick="editVideo('${v.id}')">Edit</button>
+  <button onclick="deleteVideo('${v.id}')">Delete</button>
+ </div>`).join(""):"কোনো ভিডিও আপলোড করা হয়নি";
 }
 
-function copyReferral(){
+async function saveVideo(){
+ if(!isAdmin)return toast("Admin only");
 
- const code=account?.referral_code||"";
+ const title=el("vTitle").value.trim();
+ const file=el("vFile").files[0];
+ const description=el("vDesc").value.trim();
+ const reward=Number(el("vReward").value);
 
- if(!code)return toast("Referral Code পাওয়া যায়নি");
+ if(!title||!file||!Number.isFinite(reward)||reward<0)return toast("সব তথ্য সঠিকভাবে দিন");
+ if(file.type!=="video/mp4"&&!file.name.toLowerCase().endsWith(".mp4"))return toast("শুধু MP4 ভিডিও আপলোড করুন");
 
- navigator.clipboard.writeText(code)
- .then(()=>toast("Copy হয়েছে"))
- .catch(()=>toast("Copy করা যায়নি"));
-}
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const path=Date.now()+"-"+safeName;
 
-// WITHDRAWAL
-function withdrawPanel(){
+ toast("ভিডিও Upload হচ্ছে...");
 
- el("panel").innerHTML=`
- <h2>Withdraw Request</h2>
- <label>Payment Method</label>
- <select id="wMethod">
-  <option value="bKash">bKash</option>
-  <option value="Nagad">Nagad</option>
- </select>
- <label>Payment Number</label>
- <input id="wNumber" placeholder="01XXXXXXXXX">
- <label>Amount</label>
- <input id="wAmount" type="number" min="1">
- <button onclick="submitWithdraw()">Submit Request</button>`;
-}
+ const {error:uploadError}=await db.storage.from("video-files")
+  .upload(path,file,{contentType:"video/mp4"});
+ if(uploadError)return toast(uploadError.message);
 
-async function submitWithdraw(){
+ const {data:urlData}=db.storage.from("video-files").getPublicUrl(path);
 
- const method=el("wMethod").value;
- const number=el("wNumber").value.trim();
- const amount=Number(el("wAmount").value);
-
- if(!number||!Number.isFinite(amount)||amount<=0){
-  return toast("সঠিক নম্বর ও Amount দিন");
- }
-
- const {error}=await db.rpc("submit_withdrawal",{
-  p_method:method,
-  p_account_number:number,
-  p_amount:amount
+ const {error}=await db.from("video_tasks").insert({
+  title,description,video_url:urlData.publicUrl,reward,is_active:true
  });
 
+ if(error){
+  await db.storage.from("video-files").remove([path]);
+  return toast(error.message);
+ }
+
+ toast("ভিডিও Upload হয়েছে");
+ await adminVideos();
+}
+
+async function editVideo(id){
+ if(!isAdmin)return toast("Admin only");
+
+ const video=cachedVideos.find(v=>String(v.id)===String(id));
+ if(!video)return toast("ভিডিও পাওয়া যায়নি");
+
+ const title=prompt("ভিডিওর নাম:",video.title||"");
+ if(title===null)return;
+ const description=prompt("Description:",video.description||"");
+ if(description===null)return;
+ const rewardText=prompt("Reward Amount:",String(video.reward??0));
+ if(rewardText===null)return;
+
+ const reward=Number(rewardText);
+ if(!title.trim()||!Number.isFinite(reward)||reward<0)return toast("সঠিক তথ্য দিন");
+
+ const {error}=await db.from("video_tasks").update({
+  title:title.trim(),description,reward
+ }).eq("id",id);
+
+ if(error)return toast(error.message);
+ toast("ভিডিওর তথ্য আপডেট হয়েছে");
+ await adminVideos();
+}
+
+async function deleteVideo(id){
+ if(!isAdmin)return toast("Admin only");
+ if(!confirm("আপনি কি এই ভিডিওটি Delete করতে চান?"))return;
+
+ const video=cachedVideos.find(v=>String(v.id)===String(id));
+ const url=getVideoUrl(video||{});
+
+ const {error}=await db.from("video_tasks").delete().eq("id",id);
  if(error)return toast(error.message);
 
- toast("Withdrawal Request জমা হয়েছে");
+ // Storage file delete is attempted only for this site's video-files URL.
+ try{
+  const parsed=new URL(url);
+  const marker="/storage/v1/object/public/video-files/";
+  const index=parsed.pathname.indexOf(marker);
+  if(index!==-1){
+   const path=decodeURIComponent(parsed.pathname.slice(index+marker.length));
+   if(path)await db.storage.from("video-files").remove([path]);
+  }
+ }catch(e){console.warn("Storage cleanup:",e);}
+
+ toast("ভিডিও Delete হয়েছে");
+ await adminVideos();
 }
 
-// ADMIN WITHDRAWAL
-async function withdrawalsPanel(){
-
- const {data,error}=await db.from("withdrawal_requests")
-  .select("*")
-  .order("created_at",{ascending:false})
-  .limit(300);
-
- if(error)throw error;
-
- el("panel").innerHTML=`
- <h2>Withdrawal Requests</h2>
- <div class="tablewrap"><table>
- <tr><th>User</th><th>Number</th><th>Amount</th><th>Status</th><th>Action</th></tr>
- ${(data||[]).map(w=>`<tr>
- <td>${esc(w.user_id)}</td>
- <td>${esc(w.account_number||w.phone||"")}</td>
- <td>${money(w.amount)}</td>
- <td>${esc(w.status)}</td>
- <td>${String(w.status).toLowerCase()==="pending"?
- `<button onclick="processWithdraw('${w.id}','approved')">Approve</button>
- <button onclick="processWithdraw('${w.id}','rejected')">Reject</button>`:"—"}</td>
- </tr>`).join("")}
- </table></div>`;
-}
-
+// WITHDRAWAL PROCESS
 async function processWithdraw(id,status){
-
  if(!isAdmin)return toast("Admin only");
 
  const {error}=await db.rpc("process_withdrawal",{
-  p_request_id:id,
-  p_status:status
+  p_request_id:id,p_status:status
  });
-
  if(error)return toast(error.message);
 
  toast("Withdrawal Status updated");
  await withdrawalsPanel();
 }
 
+// WALLET / HISTORY / WITHDRAWAL
+// এই তিনটি অংশ চালু করতে wallet_balances, income_transactions
+// এবং withdrawal_requests-এর সঠিক column ও RPC schema প্রয়োজন।
+async function walletPanel(){
+ let balance=0;
+ try{balance=await getBalance();}
+ catch(e){
+  el("panel").innerHTML=`<h2>My Wallet</h2><div class="notice">Wallet তথ্য পাওয়া যায়নি: ${esc(e.message)}</div>`;
+  return;
+ }
+ el("panel").innerHTML=`<h2>My Wallet</h2><div class="stat">Available Balance<strong>${money(balance)}</strong></div><p class="muted">টাকা জমা ও উত্তোলনের হিসাব Database schema যাচাই করে চালু করতে হবে।</p>`;
+}
+
+async function historyPanel(){
+ el("panel").innerHTML=`<h2>Income History</h2><div class="notice">Income History দেখানোর জন্য income_transactions টেবিলের column যাচাই করা প্রয়োজন।</div>`;
+}
+
+function referralPanel(){
+ el("panel").innerHTML=`
+ <h2>My Referral</h2>
+ <p>আপনার Referral Code:</p>
+ <div class="stat"><strong>${esc(account?.referral_code||"এখনো তৈরি হয়নি")}</strong></div>
+ <p class="muted">Referral Bonus ও Link চালু করতে referral_settings-এর নিয়ম যাচাই করতে হবে।</p>`;
+}
+
+function withdrawPanel(){
+ el("panel").innerHTML=`
+ <h2>Withdraw</h2>
+ <div class="notice">bKash ও Nagad Withdrawal চালু করার আগে withdrawal_requests-এর column এবং নিরাপদ withdrawal function যাচাই করা প্রয়োজন।</div>`;
+}
+
+async function withdrawalsPanel(){
+ if(!isAdmin)return toast("Admin only");
+ el("panel").innerHTML=`
+ <h2>Withdrawal Requests</h2>
+ <div class="notice">Admin Withdrawal তালিকা দেখানোর জন্য withdrawal_requests-এর column এবং process_withdrawal RPC-এর parameter যাচাই করতে হবে।</div>`;
+}
+
 // TEAM / TRAINER
 function teamPanel(){
-
  el("panel").innerHTML=`
  <h2>Team Information</h2>
  <p>আপনার Role: ${esc(account?.role||"")}</p>
- <p class="muted">সদস্যদের তালিকা দেখানোর জন্য Team membership relationship table প্রয়োজন।</p>`;
+ <p class="muted">Team সদস্যদের তালিকা দেখানোর জন্য Team membership relationship table প্রয়োজন।</p>`;
 }
 
 // PROFILE
 function profilePanel(){
-
  el("panel").innerHTML=`
  <h2>My Profile</h2>
- <label>নাম</label>
- <input id="profileName" value="${esc(account?.full_name||"")}">
- <label>মোবাইল</label>
- <input value="${esc(account?.phone||"")}" disabled>
- <label>নতুন Password (ঐচ্ছিক)</label>
- <input id="profilePass" type="password">
+ <label>নাম</label><input id="profileName" value="${esc(account?.full_name||"")}">
+ <label>মোবাইল</label><input value="${esc(account?.phone||"")}" disabled>
+ <label>নতুন Password (ঐচ্ছিক)</label><input id="profilePass" type="password">
  <button onclick="saveProfile()">Save Profile</button>`;
 }
 
 async function saveProfile(){
-
  const name=el("profileName").value.trim();
  const pass=el("profilePass").value;
+ if(!name)return toast("নাম লিখুন");
+ if(pass&&pass.length<6)return toast("Password কমপক্ষে ৬ অক্ষর দিন");
 
- if(pass&&pass.length<6){
-  return toast("Password কমপক্ষে ৬ অক্ষর দিন");
- }
-
- const {error}=await db.from("user_accounts")
-  .update({full_name:name})
-  .eq("user_id",currentUser.id);
-
+ const {error}=await db.from("user_accounts").update({full_name:name}).eq("user_id",currentUser.id);
  if(error)return toast(error.message);
 
  if(pass){
-
   const {error:e}=await db.auth.updateUser({password:pass});
-
   if(e)return toast(e.message);
  }
-
  account.full_name=name;
  toast("Profile Updated");
 }
 
 // SETTINGS
-
 function settingsPanel(){
-
-el("panel").innerHTML=`
-
- <h2>Admin Settings</h2>  
- <p>Referral Bonus ও অন্যান্য System Settings নিরাপদ Admin-only Database Function দিয়ে পরিচালনা করতে হবে।</p>  
- <div class="notice">Database schema যাচাই না করে Settings পরিবর্তনের ব্যবস্থা চালু করা হয়নি।</div>`;  
-}  // SESSION
-async function restoreSession(){
-
-const {data,error}=await db.auth.getSession();
-
-if(error)return toast(error.message);
-
-if(data.session?.user){
-await openDashboard(data.session.user);
+ if(!isAdmin)return toast("Admin only");
+ el("panel").innerHTML=`
+ <h2>Admin Settings</h2>
+ <p>Referral Bonus ও অন্যান্য System Settings নিরাপদ Admin-only Database Function দিয়ে পরিচালনা করতে হবে।</p>
+ <div class="notice">Database schema যাচাই না করে Settings পরিবর্তনের ব্যবস্থা চালু করা হয়নি।</div>`;
 }
- }
+
+// SESSION
+async function restoreSession(){
+ const {data,error}=await db.auth.getSession();
+ if(error)return toast(error.message);
+ if(data.session?.user)await openDashboard(data.session.user);
+}
 
 db.auth.onAuthStateChange((event,session)=>{
-
  if(event==="SIGNED_OUT"){
-
-  currentUser=null;
-  account=null;
-  isAdmin=false;
-  selectedLoginRole="user";
-
+  currentUser=null;account=null;isAdmin=false;selectedLoginRole="user";
   el("app").classList.add("hidden");
   el("auth").classList.remove("hidden");
   el("logoutBtn").classList.add("hidden");
-
+  el("menuBtn").classList.remove("hidden");
   showLogin();
  }
 });
