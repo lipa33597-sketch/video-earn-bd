@@ -251,15 +251,27 @@ async function register(){
 
 async function logout(){
  await db.auth.signOut();
- currentUser=null;account=null;isAdmin=false;selectedLoginRole="user";
+
+ currentUser=null;
+ account=null;
+ isAdmin=false;
+ selectedLoginRole="user";
+
  el("app").classList.add("hidden");
  el("auth").classList.remove("hidden");
- el("logoutBtn").classList.add("hidden");
+
+ el("headerBalanceBtn").classList.add("hidden");
+ el("headerBalanceBtn").innerHTML="৳ Balance";
+ el("headerBalanceBtn").dataset.showing="no";
+
+ clearTimeout(balanceTimer);
+
  el("menuBtn").classList.remove("hidden");
  el("menuBox").style.display="none";
+ el("menuDrawer").style.display="none";
+
  showLogin();
 }
-
 async function checkAdmin(uid){
  const {data,error}=await db.rpc("is_current_user_admin");
  if(error){console.error("Admin check error:",error);return false;}
