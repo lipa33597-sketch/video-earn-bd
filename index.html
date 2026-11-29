@@ -461,32 +461,42 @@ function embedUrl(url){
  }catch(e){return url;}
 }
 
-function renderVideos(){
- const container=el("videoRows");
- if(!container)return;
+function renderVideos() {
+  const box = el("videosPanel");
+  if (!box) return;
 
- container.innerHTML=cachedVideos.length?
- cachedVideos.map(v=>{
-  const url=getVideoUrl(v);
-  const isMp4=/\.mp4($|\?)/i.test(url);
-  const player=isMp4
-   ?`<video controls playsinline preload="metadata" src="${esc(url)}"></video>`
-   :`<iframe src="${esc(embedUrl(url))}" allowfullscreen></iframe>`;
+  const videos = cachedVideos.filter(v => v.is_active);
 
-  return `<div class="video">
-   <h3>${esc(v.title||"Video Task")}</h3>
-   <p>${esc(v.description||"")}</p>
-   ${player}
-   <p>Reward: <b>${money(v.reward??v.reward_amount)}</b></p>
-   <button onclick="claimReward('${v.id}')">Claim Reward</button>
-  </div>`;
- }).join(""):"এখন কোনো Active ভিডিও নেই";
-}
+  if (!videos.length) {
+    box.innerHTML = "<p>এখন কোনো ভিডিও নেই।</p>";
+    return;
+  }
 
-async function claimReward(id){
- const {error}=await db.rpc("claim_video_reward",{p_video_id:id});
- if(error)return toast(error.message);
- toast("Reward claim request সম্পন্ন");
+  box.innerHTML = videos.map(v => `
+    <div class="video-card">
+      <h3>${escapeHTML(v.title || "ভিডিও")}</h3>
+
+      <video
+        controls
+        playsinline
+        preload="metadata"
+        style="width:100%;border-radius:10px"
+        onended="showClaimButton(${v.id})"
+      >
+        <source src="${v.video_url}" type="video/mp4">
+      </video>
+
+      <p>রিওয়ার্ড: ${v.reward} টাকা</p>
+
+      <button
+        id="claim-${v.id}"
+        style="display:none"
+        onclick="claimReward(${v.id})"
+      >
+        Reward Claim
+      </button>
+    </div>
+  `).join("");
 }
 
 // ADMIN VIDEO MANAGEMENT
