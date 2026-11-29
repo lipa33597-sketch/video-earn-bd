@@ -598,10 +598,10 @@ async function changeStatus(uid,status){
 
  if(!isAdmin)return toast("Admin only");
 
- const {error}=await db.rpc("set_user_status",{
-  p_user_id:uid,
-  p_status:status
- });
+ const {error}=await db.rpc("set_user_status", {
+  target_user_id: userId,
+  new_status: status
+});
 
  if(error)return toast(error.message);
 
