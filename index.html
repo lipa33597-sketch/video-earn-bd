@@ -533,6 +533,31 @@ el("stats").innerHTML=`
   el("panel").innerHTML="<h2>User Dashboard</h2><p>ভিডিও দেখে আয় শুরু করতে Videos নির্বাচন করুন।</p>";
  }
 }
+ function createPanel(){
+ el("panel").innerHTML=`
+  <h2>➕ Create New ID</h2>
+
+  <label>নাম</label>
+  <input id="newName" placeholder="সম্পূর্ণ নাম">
+
+  <label>মোবাইল নম্বর</label>
+  <input id="newPhone" placeholder="01XXXXXXXXX">
+
+  <label>Password</label>
+  <input id="newPassword" type="password" placeholder="কমপক্ষে ৬ অক্ষর">
+
+  <label>Account Role</label>
+  <select id="newRole">
+   <option value="user">User</option>
+   <option value="trainer">Trainer</option>
+   <option value="team_leader">Team Leader</option>
+  </select>
+
+  <button onclick="createAccount()" style="width:100%;margin-top:15px">
+   Create Account
+  </button>
+ `;
+ }
  async function createAccount(){
  if(!isAdmin)return toast("Admin permission required");
  const name=el("newName").value.trim();
