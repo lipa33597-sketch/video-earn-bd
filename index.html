@@ -295,20 +295,75 @@ async function openDashboard(user){
  await showTab("home");
 }
 
-async function buildTabs(){
- const role=isAdmin?"admin":normalizeRole(account?.role||"user");
- let items=[];
+function toggleMenu(){
+ const menu = el("menuDrawer");
+ menu.style.display = menu.style.display === "none" ? "block" : "none";
+}
 
- if(isAdmin){
-  items=[["home","Overview"],["create","Create ID"],["users","Manage IDs"],["videos","Videos"],["withdrawals","Withdrawals"],["settings","Settings"]];
- }else if(role==="team_leader"||role==="trainer"){
-  items=[["home","Overview"],["team","My Team"],["profile","Profile"]];
- }else{
-  items=[["home","Home"],["videos","Videos"],["wallet","Wallet"],["history","History"],["referral","Referral"],["withdraw","Withdraw"],["profile","Profile"]];
+async function toggleBalance(){
+ const popup = el("balancePopup");
+ const amountBox = el("balanceAmount");
+
+ if(popup.style.display === "block"){
+  popup.style.display = "none";
+  return;
  }
 
- el("tabs").innerHTML=items.map(([id,name])=>
-  `<button class="${currentTab===id?"active":""}" onclick="showTab('${id}')">${name}</button>`
+ popup.style.display = "block";
+ amountBox.innerHTML = "লোড হচ্ছে...";
+
+ try{
+  if(isAdmin){
+   amountBox.innerHTML = "Admin Account";
+  }else{
+   const balance = await getBalance();
+   amountBox.innerHTML = money(balance);
+  }
+ }catch(e){
+  amountBox.innerHTML = "ব্যালেন্স লোড হয়নি";
+ }
+
+ setTimeout(()=>{
+  popup.style.display = "none";
+ },3000);
+}
+
+async function buildTabs(){
+ const role = isAdmin ? "admin" : normalizeRole(account?.role || "user");
+ let items = [];
+
+ if(isAdmin){
+  items = [
+   ["home","Overview"],
+   ["create","Create ID"],
+   ["users","Manage IDs"],
+   ["videos","Videos"],
+   ["withdrawals","Withdrawals"],
+   ["settings","Settings"]
+  ];
+ }else if(role === "team_leader" || role === "trainer"){
+  items = [
+   ["home","Overview"],
+   ["team","My Team"],
+   ["profile","Profile"]
+  ];
+ }else{
+  items = [
+   ["home","Home"],
+   ["videos","Videos"],
+   ["wallet","Wallet"],
+   ["history","History"],
+   ["referral","Referral"],
+   ["withdraw","Withdraw"],
+   ["profile","Profile"]
+  ];
+ }
+
+ el("tabs").innerHTML = items.map(([id,name]) =>
+  `<button class="${currentTab===id?"active":""}"
+   onclick="showTab('${id}');el('menuDrawer').style.display='none'">
+   ${name}
+  </button>`
  ).join("");
 }
 
