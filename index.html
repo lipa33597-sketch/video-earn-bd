@@ -758,7 +758,8 @@ async function adminVideos() {
 }
 
 async function saveVideo() {
-  if (!isAdmin) return toast("Admin only");
+alert("Save Video Button কাজ করছে");  
+ f (!isAdmin) return toast("Admin only");
 
   const title = el("vTitle").value.trim();
   const file = el("vFile").files[0];
