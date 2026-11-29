@@ -541,8 +541,12 @@ if (error) {
     console.error("Function error:", error);
   }
 
-  console.error("Create ID failed:", details);
+    console.error("Create ID failed:", details);
   return toast("ID তৈরি হয়নি: " + details);
+}
+
+toast(data?.message || "ID তৈরি হয়েছে");
+
 }
 
 // USER MANAGEMENT
