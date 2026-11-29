@@ -528,7 +528,11 @@ function embedUrl(url){
 
    function renderVideos() {
   const box = el("videosPanel");
-  if (!box) return;
+if (!box) return;
+
+box.style.display = "grid";
+box.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
+box.style.gap = "12px";
 
   const videos = cachedVideos.filter(v => v.is_active);
   if (!videos.length) {
