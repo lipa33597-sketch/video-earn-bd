@@ -715,70 +715,121 @@ async function claimReward(id){
 }
 
 // ADMIN VIDEO
-async function adminVideos(){
 
- const {data,error}=await db.from("video_tasks")
-  .select("*")
-  .order("created_at",{ascending:false});
+async function adminVideos() {
+  if (!isAdmin) return toast("Admin only");
 
- if(error)throw error;
+  const { data, error } = await db
+    .from("video_tasks")
+    .select("*")
+    .order("created_at", { ascending: false });
 
- cachedVideos=data||[];
+  if (error) return toast(error.message);
 
- el("panel").innerHTML=`
- <h2>Video Management</h2>
- <label>ভিডিওর নাম</label><input id="vTitle">
- <label>ভিডিও URL</label><input id="vUrl" placeholder="YouTube URL">
- <label>Description</label><textarea id="vDesc"></textarea>
- <label>Reward Amount</label><input id="vReward" type="number" min="0">
- <button onclick="saveVideo()">Save Video</button>
- <hr><div id="adminVideoRows"></div>`;
+  cachedVideos = data || [];
 
- el("adminVideoRows").innerHTML=cachedVideos.map(v=>`
- <div class="video">
- <b>${esc(v.title)}</b>
- <button onclick="deleteVideo('${v.id}')">Delete</button>
- </div>`).join("");
+  el("panel").innerHTML = `
+    <h2>Video Management</h2>
+
+    <label>ভিডিওর নাম</label>
+    <input id="vTitle" placeholder="ভিডিওর নাম">
+
+    <label>ভিডিও নির্বাচন করুন (MP4)</label>
+    <input id="vFile" type="file" accept="video/mp4">
+
+    <label>Description</label>
+    <textarea id="vDesc"></textarea>
+
+    <label>Reward Amount</label>
+    <input id="vReward" type="number" min="0" step="0.01">
+
+    <button onclick="saveVideo()">Upload Video</button>
+
+    <hr>
+    <div id="adminVideoRows"></div>
+  `;
+
+  el("adminVideoRows").innerHTML = cachedVideos.map(v => `
+    <div class="video">
+      <b>${esc(v.title)}</b>
+      <button onclick="deleteVideo('${v.id}')">Delete</button>
+    </div>
+  `).join("");
 }
 
-async function saveVideo(){
+async function saveVideo() {
+  if (!isAdmin) return toast("Admin only");
 
- if(!isAdmin)return toast("Admin only");
+  const title = el("vTitle").value.trim();
+  const file = el("vFile").files[0];
+  const description = el("vDesc").value.trim();
+  const reward = Number(el("vReward").value);
 
- const title=el("vTitle").value.trim();
- const url=el("vUrl").value.trim();
- const description=el("vDesc").value.trim();
- const reward=Number(el("vReward").value);
+  if (!title || !file || !Number.isFinite(reward) || reward < 0) {
+    return toast("সব তথ্য সঠিকভাবে দিন");
+  }
 
- if(!title||!url||!Number.isFinite(reward)||reward<0){
-  return toast("সঠিক তথ্য দিন");
- }
+  if (file.type !== "video/mp4") {
+    return toast("শুধু MP4 ভিডিও আপলোড করুন");
+  }
 
- const {error}=await db.rpc("admin_save_video",{
-  p_title:title,
-  p_video_url:url,
-  p_description:description,
-  p_reward:reward
- });
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const path = `${Date.now()}-${safeName}`;
 
- if(error)return toast(error.message);
+  toast("ভিডিও Upload হচ্ছে...");
 
- toast("ভিডিও Save হয়েছে");
- await adminVideos();
+  const { error: uploadError } = await db.storage
+    .from("video-files")
+    .upload(path, file, { contentType: "video/mp4" });
+
+  if (uploadError) return toast(uploadError.message);
+
+  const { data: urlData } = db.storage
+    .from("video-files")
+    .getPublicUrl(path);
+
+  const { error } = await db.from("video_tasks").insert({
+    title,
+    description,
+    video_url: urlData.publicUrl,
+    reward,
+    is_active: true
+  });
+
+  if (error) {
+    await db.storage.from("video-files").remove([path]);
+    return toast(error.message);
+  }
+
+  toast("ভিডিও Upload সফল হয়েছে");
+  await adminVideos();
 }
 
-async function deleteVideo(id){
+async function deleteVideo(id) {
+  if (!isAdmin || !confirm("ভিডিও Delete করবেন?")) return;
 
- if(!isAdmin||!confirm("ভিডিও Delete করবেন?"))return;
+  const video = cachedVideos.find(v => String(v.id) === String(id));
+  if (!video) return toast("ভিডিও পাওয়া যায়নি");
 
- const {error}=await db.rpc("admin_delete_video",{
-  p_video_id:id
- });
+  const marker = "/storage/v1/object/public/video-files/";
+  const path = video.video_url.split(marker)[1];
 
- if(error)return toast(error.message);
+  if (path) {
+    const { error: storageError } = await db.storage
+      .from("video-files").remove([decodeURIComponent(path)]);
 
- toast("ভিডিও Delete হয়েছে");
- await adminVideos();
+    if (storageError) return toast(storageError.message);
+  }
+
+  const { error } = await db
+    .from("video_tasks")
+    .delete()
+    .eq("id", id);
+
+  if (error) return toast(error.message);
+
+  toast("ভিডিও Delete হয়েছে");
+  await adminVideos();
 }
 
 // WALLET
