@@ -204,7 +204,7 @@ async function login(){
  }
  await openDashboard(user);
 }
-
+window.login = login;
 async function register(){
  const name=el("regName").value.trim();
  const phone=el("regPhone").value.trim();
