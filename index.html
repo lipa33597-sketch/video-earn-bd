@@ -427,35 +427,38 @@ async function toggleHeaderBalance(){
 }
 async function homePanel(){
  let balance=0;
- if(!isAdmin){try{balance=await getBalance();}catch(e){}}
+ if(!isAdmin){
+  try{
+   balance=await getBalance();
+  }catch(e){}
+ }
 
  el("stats").innerHTML=`
- <div class="stat">Balance<strong>${money(balance)}</strong></div>
- <div class="stat">Role<strong>${esc(isAdmin?"Admin":account?.role||"User")}</strong></div>
- <div class="stat">Status<strong>${esc(isAdmin?"ADMIN":account?.status||"Active")}</strong></div>
+  <div class="stat">
+   Balance
+   <strong>${money(balance)}</strong>
+  </div>
 
- if(isAdmin)el("panel").innerHTML="<h2>Admin Dashboard</h2><p>সকল User ID, ভিডিও এবং Withdrawal পরিচালনা করুন।</p>";
- else if(["team_leader","trainer"].includes(normalizeRole(account?.role)))el("panel").innerHTML="<h2>Team Dashboard</h2><p>আপনার Team তথ্য দেখতে My Team নির্বাচন করুন।</p>";
- else el("panel").innerHTML="<h2>User Dashboard</h2><p>ভিডিও দেখে আয় শুরু করতে Videos নির্বাচন করুন।</p>";
-}
+  <div class="stat">
+   Role
+   <strong>${esc(isAdmin?"Admin":account?.role||"User")}</strong>
+  </div>
 
-function createPanel(){
- if(!isAdmin)return toast("Admin permission required");
- el("panel").innerHTML=`
- <h2>নতুন ID তৈরি করুন</h2>
- <label>পূর্ণ নাম</label><input id="newName">
- <label>মোবাইল নম্বর</label><input id="newPhone">
- <label>Password</label><input id="newPassword" type="password">
- <label>Account Type</label>
- <select id="newRole">
-  <option value="user">User</option>
-  <option value="team_leader">Team Leader</option>
-  <option value="trainer">Trainer</option>
- </select>
- <button onclick="createAccount()">Create ID</button>`;
-}
+  <div class="stat">
+   Status
+   <strong>${esc(isAdmin?"ADMIN":account?.status||"Active")}</strong>
+  </div>
+ `;
 
-async function createAccount(){
+ if(isAdmin){
+  el("panel").innerHTML="<h2>Admin Dashboard</h2><p>সকল User ID, ভিডিও এবং Withdrawal পরিচালনা করুন।</p>";
+ }else if(["team_leader","trainer"].includes(normalizeRole(account?.role))){
+  el("panel").innerHTML="<h2>Team Dashboard</h2><p>আপনার Team তথ্য দেখতে My Team নির্বাচন করুন।</p>";
+ }else{
+  el("panel").innerHTML="<h2>User Dashboard</h2><p>ভিডিও দেখে আয় শুরু করতে Videos নির্বাচন করুন।</p>";
+ }
+
+ async function createAccount(){
  if(!isAdmin)return toast("Admin permission required");
  const name=el("newName").value.trim();
  const phone=el("newPhone").value.trim();
