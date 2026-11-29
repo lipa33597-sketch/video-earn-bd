@@ -511,20 +511,7 @@ async function toggleHeaderBalance(){
   btn.innerHTML = "৳ Balance";
  },3000);
 }
-async function homePanel(){
- let balance=0;
- if(!isAdmin){
-  try{
-   balance=await getBalance();
-  }catch(e){}
- }
-
- el("stats").innerHTML=`
-  <div class="stat">
-   Balance
-   <strong>${money(balance)}</strong>
-  </div>
-
+el("stats").innerHTML=`
   <div class="stat">
    Role
    <strong>${esc(isAdmin?"Admin":account?.role||"User")}</strong>
@@ -535,6 +522,19 @@ async function homePanel(){
    <strong>${esc(isAdmin?"ADMIN":account?.status||"Active")}</strong>
   </div>
  `;
+
+let oldBalance = document.getElementById("cornerBalance");
+if(!isAdmin){
+ if(!oldBalance){
+  oldBalance=document.createElement("div");
+  oldBalance.id="cornerBalance";
+  oldBalance.style.cssText="position:fixed;top:12px;right:12px;z-index:9999;background:#1769e0;color:white;padding:8px 12px;border-radius:20px;font-weight:bold;font-size:13px;box-shadow:0 2px 8px #0003";
+  document.body.appendChild(oldBalance);
+ }
+ oldBalance.textContent="৳ "+money(balance);
+}else if(oldBalance){
+ oldBalance.remove();
+}
 
  if(isAdmin){
   el("panel").innerHTML="<h2>Admin Dashboard</h2><p>সকল User ID, ভিডিও এবং Withdrawal পরিচালনা করুন।</p>";
