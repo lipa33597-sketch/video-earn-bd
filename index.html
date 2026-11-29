@@ -433,7 +433,6 @@ async function homePanel(){
  <div class="stat">Balance<strong>${money(balance)}</strong></div>
  <div class="stat">Role<strong>${esc(isAdmin?"Admin":account?.role||"User")}</strong></div>
  <div class="stat">Status<strong>${esc(isAdmin?"ADMIN":account?.status||"Active")}</strong></div>
- <div class="stat">Phone<strong>${esc(account?.phone||"—")}</strong></div>`;
 
  if(isAdmin)el("panel").innerHTML="<h2>Admin Dashboard</h2><p>সকল User ID, ভিডিও এবং Withdrawal পরিচালনা করুন।</p>";
  else if(["team_leader","trainer"].includes(normalizeRole(account?.role)))el("panel").innerHTML="<h2>Team Dashboard</h2><p>আপনার Team তথ্য দেখতে My Team নির্বাচন করুন।</p>";
