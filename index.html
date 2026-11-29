@@ -392,31 +392,63 @@ async function updateMainAdmin(){
 }
 
 // USER MANAGEMENT
-async function usersPanel(){
- if(!isAdmin)return toast("Admin only");
-
- const {data,error}=await db.from("user_accounts")
-  .select("*").order("created_at",{ascending:false}).limit(300);
- if(error)throw error;
-
- cachedUsers=data||[];
- el("panel").innerHTML=`
- <h2>Manage Accounts</h2>
- <input id="searchUser" placeholder="নাম বা ফোন দিয়ে খুঁজুন" oninput="filterUsers()">
- <div id="userRows"></div>`;
- renderUsers(cachedUsers);
-}
-
 function renderUsers(rows){
- el("userRows").innerHTML=rows.length?
+ const box=el("userRows");
+ if(!box)return;
+
+ box.innerHTML=rows.length?
  `<div class="tablewrap"><table>
- <tr><th>Name</th><th>Phone</th><th>Role</th><th>Status</th><th>Action</th></tr>
+ <tr><th>Name</th><th>Phone</th><th>Role</th><th>Status</th><th>Balance Action</th><th>Account</th></tr>
  ${rows.map(u=>`<tr>
- <td>${esc(u.full_name)}</td><td>${esc(u.phone)}</td>
- <td>${esc(u.role||"user")}</td><td>${esc(u.status)}</td>
- <td><button onclick="changeStatus('${u.user_id}','${u.status==="active"?"inactive":"active"}')">${u.status==="active"?"Deactivate":"Activate"}</button></td>
+ <td>${esc(u.full_name||"")}</td>
+ <td>${esc(u.phone||"")}</td>
+ <td>${esc(u.role||"user")}</td>
+ <td>${esc(u.status||"")}</td>
+ <td>
+ <button onclick="adjustUserBalance('${u.user_id}','add')">+ টাকা</button>
+ <button onclick="adjustUserBalance('${u.user_id}','deduct')">− টাকা</button>
+ </td>
+ <td>
+ <button onclick="changeStatus('${u.user_id}','${u.status==="active"?"inactive":"active"}')">
+ ${u.status==="active"?"Deactivate":"Activate"}
+ </button>
+ </td>
  </tr>`).join("")}
  </table></div>`:"কোনো User পাওয়া যায়নি";
+}
+
+// ADMIN BALANCE CONTROL
+async function adjustUserBalance(userId,action){
+ if(!isAdmin)return toast("Admin only");
+
+ const amount=Number(prompt(
+   action==="add"?"কত টাকা যোগ করবেন?":"কত টাকা কমাবেন?"
+ ));
+
+ if(!Number.isFinite(amount)||amount<=0){
+   return alert("সঠিক টাকার পরিমাণ দিন।");
+ }
+
+ const description=prompt("টাকা পরিবর্তনের কারণ লিখুন:")||"Admin balance adjustment";
+
+ const actionName=action==="add"?"যোগ":"কমানো";
+
+ if(!confirm("আপনি কি "+amount+" টাকা "+actionName+" করতে চান?"))return;
+
+ const {data,error}=await db.rpc("admin_adjust_wallet",{
+   p_user_id:userId,
+   p_amount:amount,
+   p_action:action,
+   p_description:description
+ });
+
+ if(error){
+   alert("সমস্যা হয়েছে: "+error.message);
+   return;
+ }
+
+ alert("সফল হয়েছে! নতুন ব্যালেন্স: "+data+" টাকা");
+ await usersPanel();
 }
 
 function filterUsers(){
