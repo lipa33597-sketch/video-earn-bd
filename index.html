@@ -526,12 +526,11 @@ function embedUrl(url){
  }catch(e){return url;}
 }
 
-function renderVideos() {
+   function renderVideos() {
   const box = el("videosPanel");
   if (!box) return;
 
   const videos = cachedVideos.filter(v => v.is_active);
-
   if (!videos.length) {
     box.innerHTML = "<p>এখন কোনো ভিডিও নেই।</p>";
     return;
@@ -545,17 +544,20 @@ function renderVideos() {
       background:var(--card,#ffffff);
       border:1px solid #ddd;
     ">
-      <img
+      <video
         id="thumb-${v.id}"
-        alt="ভিডিও Thumbnail"
+        muted
+        playsinline
+        preload="auto"
         style="
           width:100%;
           aspect-ratio:16/9;
           object-fit:cover;
           border-radius:10px;
           background:#222;
+          pointer-events:none;
         "
-      >
+      ></video>
 
       <h3>${esc(v.title || "ভিডিও")}</h3>
 
@@ -575,32 +577,17 @@ function renderVideos() {
 }
 
 function generateVideoThumbnail(videoUrl, imageId) {
-  const video = document.createElement("video");
-  video.muted = true;
-  video.preload = "auto";
-  video.playsInline = true;
+  const video = el(imageId);
+  if (!video || !videoUrl) return;
 
   video.onloadedmetadata = function() {
-    video.currentTime = Math.min(0.5, video.duration / 2);
+    if (Number.isFinite(video.duration) && video.duration > 0) {
+      video.currentTime = Math.min(1, video.duration / 2);
+    }
   };
 
   video.onseeked = function() {
-    try {
-      const canvas = document.createElement("canvas");
-      canvas.width = 640;
-      canvas.height = 360;
-
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(video, 0, 0, 640, 360);
-
-      const img = el(imageId);
-      if (img) img.src = canvas.toDataURL("image/jpeg", 0.75);
-    } catch (error) {
-      console.log("Thumbnail তৈরি হয়নি:", error);
-    }
-
-    video.removeAttribute("src");
-    video.load();
+    video.pause();
   };
 
   video.onerror = function() {
@@ -631,7 +618,7 @@ function openVideo(videoId) {
       style="width:100%;border-radius:10px"
       onended="showClaimButton(${video.id})"
     >
-      <source src="${esc(video.video_url)}" type="video/mp4">
+      <source src="${esc(getVideoUrl(video))}" type="video/mp4">
     </video>
 
     <p>Reward: ${Number(video.reward).toFixed(2)} টাকা</p>
@@ -654,7 +641,6 @@ function showClaimButton(videoId) {
   const btn = el("claim-" + videoId);
   if (btn) btn.style.display = "inline-block";
 }
-
 // এর ঠিক নিচে claimReward() কোড বসবে
 async function claimReward(videoId) {
   if (!completedVideos.has(videoId)) {
