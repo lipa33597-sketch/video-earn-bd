@@ -538,39 +538,69 @@ function renderVideos() {
   }
 
   box.innerHTML = videos.map(v => `
-    <div class="video-card">
+    <div class="video-card" style="
+      padding:15px;
+      margin-bottom:15px;
+      border-radius:12px;
+      background:var(--card,#ffffff);
+      border:1px solid #ddd;
+    ">
       <h3>${esc(v.title || "ভিডিও")}</h3>
 
-      <video
-        controls
-        playsinline
-        preload="metadata"
-        style="width:100%;border-radius:10px"
-        onended="showClaimButton(${v.id})"
-      >
-        <source src="${v.video_url}" type="video/mp4">
-      </video>
+      <p style="color:#16a34a;font-weight:bold">
+        Reward: ${Number(v.reward).toFixed(2)} টাকা
+      </p>
 
-      <p>রিওয়ার্ড: ${v.reward} টাকা</p>
-
-      <button
-        id="claim-${v.id}"
-        style="display:none"
-        onclick="claimReward(${v.id})"
-      >
-        Reward Claim
+      <button onclick="openVideo(${v.id})">
+        ভিডিও দেখুন
       </button>
     </div>
   `).join("");
 }
- function showClaimButton(videoId) {
+
+function openVideo(videoId) {
+  const video = cachedVideos.find(v => Number(v.id) === Number(videoId));
+
+  if (!video) {
+    alert("ভিডিও পাওয়া যায়নি");
+    return;
+  }
+
+  el("videosPanel").innerHTML = `
+    <button onclick="renderVideos()">← সব ভিডিও</button>
+
+    <h3>${esc(video.title || "ভিডিও")}</h3>
+
+    <video
+      controls
+      playsinline
+      preload="metadata"
+      style="width:100%;border-radius:10px"
+      onended="showClaimButton(${video.id})"
+    >
+      <source src="${esc(video.video_url)}" type="video/mp4">
+    </video>
+
+    <p>Reward: ${Number(video.reward).toFixed(2)} টাকা</p>
+
+    <button
+      id="claim-${video.id}"
+      style="display:none"
+      onclick="claimReward(${video.id})"
+    >
+      Reward Claim
+    </button>
+  `;
+}
+
+function showClaimButton(videoId) {
   if (!completedVideos.has(videoId)) {
     completedVideos.add(videoId);
   }
 
   const btn = el("claim-" + videoId);
   if (btn) btn.style.display = "inline-block";
- }
+}
 
 // এর ঠিক নিচে claimReward() কোড বসবে
 async function claimReward(videoId) {
