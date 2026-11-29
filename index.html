@@ -718,6 +718,7 @@ function withdrawPanel(){
  `;
 }
 async function submitWithdraw() {
+    async function submitWithdraw() {
     const amount = Number(el("withdrawAmount").value);
     const method = el("withdrawMethod").value;
     const number = el("withdrawNumber").value.trim();
@@ -739,15 +740,16 @@ async function submitWithdraw() {
     });
 
     if (error) {
-    if (
-        error.message.toLowerCase().includes("insufficient balance") ||
-        error.message.toLowerCase().includes("insufficient")
-    ) {
-        alert("দুঃখিত! Withdraw করার জন্য আপনার পর্যাপ্ত ব্যালেন্স নেই।");
-    } else {
-        alert("Withdraw Request হয়নি: " + error.message);
+        if (error.message.toLowerCase().includes("insufficient")) {
+            alert("দুঃখিত! Withdraw করার জন্য আপনার পর্যাপ্ত ব্যালেন্স নেই।");
+        } else {
+            alert("Withdraw Request হয়নি: " + error.message);
+        }
+        return;
     }
-    return;
+
+    alert("Withdraw Request সফল হয়েছে! Request ID: " + data);
+    withdrawPanel();
     }
 // TEAM / TRAINER
 function teamPanel(){
