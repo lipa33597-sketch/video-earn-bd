@@ -738,15 +738,104 @@ async function walletPanel(){
 }
 
 async function historyPanel(){
- el("panel").innerHTML=`<h2>Income History</h2><div class="notice">Income History দেখানোর জন্য income_transactions টেবিলের column যাচাই করা প্রয়োজন।</div>`;
-}
+ const panel = el("panel");
+ panel.innerHTML = "<h2>History</h2><p>লোড হচ্ছে...</p>";
 
-function referralPanel(){
- el("panel").innerHTML=`
- <h2>My Referral</h2>
- <p>আপনার Referral Code:</p>
- <div class="stat"><strong>${esc(account?.referral_code||"এখনো তৈরি হয়নি")}</strong></div>
- <p class="muted">Referral Bonus ও Link চালু করতে referral_settings-এর নিয়ম যাচাই করতে হবে।</p>`;
+ const {data: authData, error: authError} = await db.auth.getUser();
+
+ if(authError || !authData.user){
+  panel.innerHTML = "<p>আগে Login করুন।</p>";
+  return;
+ }
+
+ const userId = authData.user.id;
+
+ const [incomeResult, withdrawResult] = await Promise.all([
+  db.from("income_transactions")
+   .select("source,amount,description,created_at")
+   .eq("user_id",userId)
+   .order("created_at",{ascending:false}),
+
+  db.from("withdrawal_requests")
+   .select("amount,payment_method,payment_number,status,created_at,processed_at")
+   .eq("user_id",userId)
+   .order("created_at",{ascending:false})
+ ]);
+
+ function showDate(value){
+  return value ? new Date(value).toLocaleString("bn-BD") : "—";
+ }
+
+ function sourceName(source){
+  const names = {
+   video_reward:"ভিডিও দেখে আয়",
+   admin_add:"Admin Bonus",
+   admin_deduct:"Admin টাকা কমিয়েছে"
+  };
+  return names[source] || source || "অন্যান্য আয়";
+ }
+
+ function statusName(status){
+  const names = {
+   pending:"অপেক্ষমাণ",
+   approved:"Approved",
+   rejected:"Rejected"
+  };
+  return names[status] || status;
+ }
+
+ let incomeHTML = "";
+
+ if(incomeResult.error){
+  incomeHTML = `<p>Income History Error: ${esc(incomeResult.error.message)}</p>`;
+ }else if(!incomeResult.data?.length){
+  incomeHTML = "<p>এখনো কোনো Income History নেই।</p>";
+ }else{
+  incomeHTML = incomeResult.data.map(item=>{
+   const amount = Number(item.amount || 0);
+   const sign = amount >= 0 ? "+" : "−";
+
+   return `
+    <div class="stat" style="margin-bottom:10px">
+     <strong>${esc(sourceName(item.source))}</strong>
+     <p>পরিমাণ: ${sign}${Math.abs(amount).toFixed(2)} টাকা</p>
+     <p>${esc(item.description || "")}</p>
+     <small>${showDate(item.created_at)}</small>
+    </div>
+   `;
+  }).join("");
+ }
+
+ let withdrawHTML = "";
+
+ if(withdrawResult.error){
+  withdrawHTML = `<p>Withdraw History Error: ${esc(withdrawResult.error.message)}</p>`;
+ }else if(!withdrawResult.data?.length){
+  withdrawHTML = "<p>এখনো কোনো Withdraw Request নেই।</p>";
+ }else{
+  withdrawHTML = withdrawResult.data.map(item=>{
+   const method = item.payment_method === "bkash" ? "বিকাশ" : "নগদ";
+
+   return `
+    <div class="stat" style="margin-bottom:10px">
+     <strong>Withdraw: ${Number(item.amount).toFixed(2)} টাকা</strong>
+     <p>পেমেন্ট: ${method}</p>
+     <p>নম্বর: ${esc(item.payment_number)}</p>
+     <p>স্ট্যাটাস: <strong>${esc(statusName(item.status))}</strong></p>
+     <small>Request Date: ${showDate(item.created_at)}</small>
+     ${item.processed_at ? `<p><small>প্রসেস হয়েছে: ${showDate(item.processed_at)}</small></p>` : ""}
+    </div>
+   `;
+  }).join("");
+ }
+
+ panel.innerHTML = `
+  <h2>Income History</h2>
+  ${incomeHTML}
+  <hr>
+  <h2>Withdraw History</h2>
+  ${withdrawHTML}
+ `;
 }
 
 function withdrawPanel(){
