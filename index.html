@@ -498,6 +498,14 @@ function renderVideos() {
     </div>
   `).join("");
 }
+ function showClaimButton(videoId) {
+  if (!completedVideos.has(videoId)) {
+    completedVideos.add(videoId);
+  }
+
+  const btn = el("claim-" + videoId);
+  if (btn) btn.style.display = "inline-block";
+ }
 
 // ADMIN VIDEO MANAGEMENT
 async function adminVideos(){
