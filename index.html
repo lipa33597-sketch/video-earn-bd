@@ -301,10 +301,16 @@ el("headerBalanceBtn").classList.remove("hidden");
 }
 
 function toggleMenu(){
- const menu = el("menuDrawer");
- menu.style.display = menu.style.display === "none" ? "block" : "none";
-}
+ const app = el("app");
 
+ if(!app.classList.contains("hidden")){
+  const menu = el("menuDrawer");
+  menu.style.display = menu.style.display === "block" ? "none" : "block";
+ }else{
+  const menu = el("menuBox");
+  menu.style.display = menu.style.display === "block" ? "none" : "block";
+ }
+}
 async function toggleBalance(){
  const popup = el("balancePopup");
  const amountBox = el("balanceAmount");
