@@ -694,8 +694,28 @@ function referralPanel(){
 
 function withdrawPanel(){
  el("panel").innerHTML=`
- <h2>Withdraw</h2>
- <div class="notice">bKash ও Nagad Withdrawal চালু করার আগে withdrawal_requests-এর column এবং নিরাপদ withdrawal function যাচাই করা প্রয়োজন।</div>`;
+ <h2>টাকা Withdraw করুন</h2>
+
+ <div class="notice">
+   সর্বনিম্ন Withdraw: <b>১০০ টাকা</b>
+ </div>
+
+ <label>টাকার পরিমাণ</label>
+ <input id="withdrawAmount" type="number" min="100" placeholder="সর্বনিম্ন ১০০ টাকা">
+
+ <label>Payment Method</label>
+ <select id="withdrawMethod">
+   <option value="bkash">bKash</option>
+   <option value="nagad">Nagad</option>
+ </select>
+
+ <label>আপনার মোবাইল নম্বর</label>
+ <input id="withdrawNumber" type="tel" placeholder="01XXXXXXXXX">
+
+ <button onclick="submitWithdraw()">
+   Withdraw Request পাঠান
+ </button>
+ `;
 }
 
 async function withdrawalsPanel(){
