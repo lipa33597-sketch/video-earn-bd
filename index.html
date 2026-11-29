@@ -717,7 +717,35 @@ function withdrawPanel(){
  </button>
  `;
 }
+async function submitWithdraw() {
+    const amount = Number(el("withdrawAmount").value);
+    const method = el("withdrawMethod").value;
+    const number = el("withdrawNumber").value.trim();
 
+    if (!amount || amount < 100) {
+        alert("সর্বনিম্ন ১০০ টাকা Withdraw করতে পারবেন।");
+        return;
+    }
+
+    if (!/^01[3-9][0-9]{8}$/.test(number)) {
+        alert("সঠিক বাংলাদেশি মোবাইল নম্বর দিন।");
+        return;
+    }
+
+    const { data, error } = await db.rpc("submit_withdrawal", {
+        p_amount: amount,
+        p_method: method,
+        p_number: number
+    });
+
+    if (error) {
+        alert("Withdraw Request হয়নি: " + error.message);
+        return;
+    }
+
+    alert("Withdraw Request সফল হয়েছে! Request ID: " + data);
+    withdrawPanel();
+}
 async function withdrawalsPanel(){
  if(!isAdmin)return toast("Admin only");
  el("panel").innerHTML=`
