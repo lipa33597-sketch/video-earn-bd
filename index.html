@@ -482,7 +482,7 @@ function renderVideos() {
 
   box.innerHTML = videos.map(v => `
     <div class="video-card">
-      <h3>${escapeHTML(v.title || "ভিডিও")}</h3>
+      <h3>${esc(v.title || "ভিডিও")}</h3>
 
       <video
         controls
