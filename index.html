@@ -548,7 +548,40 @@ if (error) {
 toast(data?.message || "ID তৈরি হয়েছে");
 
 }
+async function updateMainAdmin() {
+  const password = prompt("নতুন Admin Password দিন (কমপক্ষে ৮ অক্ষর):");
 
+  if (!password || password.length < 8) {
+    return toast("কমপক্ষে ৮ অক্ষরের Password দিন");
+  }
+
+  const { data: sessionData } = await db.auth.getSession();
+  const session = sessionData.session;
+
+  if (!session) return toast("আগে Backup Admin দিয়ে Login করুন");
+
+  const { data, error } = await db.functions.invoke("update-main-admin", {
+    body: {
+      email: "samimyt300@gmail.com",
+      phone: "01644925789",
+      password
+    },
+    headers: {
+      Authorization: "Bearer " + session.access_token
+    }
+  });
+
+  if (error) {
+    let details = error.message;
+    try {
+      const response = await error.context.json();
+      details = response.error || JSON.stringify(response);
+    } catch (_) {}
+    return toast("পরিবর্তন হয়নি: " + details);
+  }
+
+  toast(data?.message || "Main Admin আপডেট হয়েছে");
+}
 // USER MANAGEMENT
 async function usersPanel(){
 
