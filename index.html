@@ -6,7 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Video Earn BD</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.addEventListener("error", function(e) {
+  alert("JavaScript Error: " + e.message + " | Line: " + e.lineno);
+});
 
+window.addEventListener("unhandledrejection", function(e) {
+  alert("Promise Error: " + e.reason);
+});
+</script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5fb;color:#172b4d;font-family:Arial,sans-serif}
