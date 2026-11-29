@@ -403,7 +403,34 @@ async function getBalance(){
  if(error)throw error;
  return Number(data?.balance??data?.available_balance??0);
 }
+let balanceTimer;
 
+async function toggleHeaderBalance(){
+ const btn = el("headerBalanceBtn");
+
+ if(btn.dataset.showing === "yes"){
+  btn.dataset.showing = "no";
+  btn.innerHTML = "৳ Balance";
+  clearTimeout(balanceTimer);
+  return;
+ }
+
+ btn.dataset.showing = "yes";
+ btn.innerHTML = "লোড হচ্ছে...";
+
+ try{
+  const balance = isAdmin ? 0 : await getBalance();
+  btn.innerHTML = money(balance);
+ }catch(error){
+  btn.innerHTML = "লোড হয়নি";
+ }
+
+ clearTimeout(balanceTimer);
+ balanceTimer = setTimeout(()=>{
+  btn.dataset.showing = "no";
+  btn.innerHTML = "৳ Balance";
+ },3000);
+}
 async function homePanel(){
  let balance=0;
  if(!isAdmin){try{balance=await getBalance();}catch(e){}}
