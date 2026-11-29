@@ -105,6 +105,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null,account=null,isAdmin=false,currentTab="home";
 let cachedUsers=[],cachedVideos=[];
+let completedVideos = new Set();
 let selectedLoginRole="user";
 
 const el=id=>document.getElementById(id);
