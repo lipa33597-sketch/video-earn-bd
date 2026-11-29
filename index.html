@@ -739,24 +739,16 @@ async function submitWithdraw() {
     });
 
     if (error) {
-    if (error.message.includes("Insufficient balance")) {
-        alert("Withdraw করার জন্য আপনার পর্যাপ্ত ব্যালেন্স নেই।");
+    if (
+        error.message.toLowerCase().includes("insufficient balance") ||
+        error.message.toLowerCase().includes("insufficient")
+    ) {
+        alert("দুঃখিত! Withdraw করার জন্য আপনার পর্যাপ্ত ব্যালেন্স নেই।");
     } else {
         alert("Withdraw Request হয়নি: " + error.message);
     }
     return;
     }
-
-    alert("Withdraw Request সফল হয়েছে! Request ID: " + data);
-    withdrawPanel();
-}
-async function withdrawalsPanel(){
- if(!isAdmin)return toast("Admin only");
- el("panel").innerHTML=`
- <h2>Withdrawal Requests</h2>
- <div class="notice">Admin Withdrawal তালিকা দেখানোর জন্য withdrawal_requests-এর column এবং process_withdrawal RPC-এর parameter যাচাই করতে হবে।</div>`;
-}
-
 // TEAM / TRAINER
 function teamPanel(){
  el("panel").innerHTML=`
