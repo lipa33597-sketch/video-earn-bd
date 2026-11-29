@@ -398,7 +398,7 @@ async function showTab(tab){
  p.innerHTML="Loading...";
 
  try{
-  if(tab==="logout")return await db.auth.signOut();
+if(tab==="logout")return await logout();
   if(tab==="home")return await homePanel();
   if(tab==="create")return createPanel();
   if(tab==="users")return await usersPanel();
