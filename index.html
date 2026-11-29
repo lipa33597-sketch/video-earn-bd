@@ -50,13 +50,17 @@ a{color:#155eef}
 <body>
 
 <header>
- <b>▶ VIDEO EARN BD</b>
- <div>
+ <div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
+  <b>▶ VIDEO EARN BD</b>
   <button class="menu-btn" id="menuBtn" onclick="toggleMenu()">☰</button>
-  <button onclick="logout()" id="logoutBtn" class="hidden">Logout</button>
  </div>
-</header>
 
+ <button id="headerBalanceBtn"
+  class="hidden"
+  onclick="toggleHeaderBalance()">
+  ৳ Balance
+ </button>
+</header>
 <div class="menu-box" id="menuBox">
  <button onclick="menuLogin('admin')">Admin Login</button>
  <button onclick="menuLogin('trainer')">Trainer Login</button>
