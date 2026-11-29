@@ -507,10 +507,6 @@ function renderVideos() {
   if (btn) btn.style.display = "inline-block";
  }
 
- const btn = el("claim-" + videoId);
-if (btn) btn.style.display = "inline-block";
-}
-
 // এর ঠিক নিচে claimReward() কোড বসবে
 async function claimReward(videoId) {
   if (!completedVideos.has(videoId)) {
