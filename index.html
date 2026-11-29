@@ -98,7 +98,36 @@ a{color:#155eef}
   <p id="roleText" class="muted"></p>
   <div class="grid" id="stats"></div>
  </div>
- <div class="tabs" id="tabs"></div>
+<div style="
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin:15px 0;
+">
+  <button onclick="toggleMenu()" style="
+    font-size:20px;
+    padding:10px 18px;
+    border-radius:10px;
+  ">☰ Menu</button>
+
+  <button onclick="toggleBalance()" style="
+    font-size:16px;
+    padding:10px 18px;
+    border-radius:10px;
+    background:#2563eb;
+    color:white;
+  ">৳ Balance</button>
+</div>
+
+<div id="menuDrawer" style="display:none;margin-bottom:15px">
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<div id="balancePopup" class="card" style="display:none;margin-bottom:15px">
+  <h3>আমার ব্যালেন্স</h3>
+  <h2 id="balanceAmount">লোড হচ্ছে...</h2>
+</div>
  <div class="card" id="panel">Loading...</div>
 </section>
 </main>
