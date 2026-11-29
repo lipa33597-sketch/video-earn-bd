@@ -545,6 +545,18 @@ function renderVideos() {
       background:var(--card,#ffffff);
       border:1px solid #ddd;
     ">
+      <img
+        id="thumb-${v.id}"
+        alt="ভিডিও Thumbnail"
+        style="
+          width:100%;
+          aspect-ratio:16/9;
+          object-fit:cover;
+          border-radius:10px;
+          background:#222;
+        "
+      >
+
       <h3>${esc(v.title || "ভিডিও")}</h3>
 
       <p style="color:#16a34a;font-weight:bold">
@@ -556,6 +568,47 @@ function renderVideos() {
       </button>
     </div>
   `).join("");
+
+  videos.forEach(v => {
+    generateVideoThumbnail(getVideoUrl(v), "thumb-" + v.id);
+  });
+}
+
+function generateVideoThumbnail(videoUrl, imageId) {
+  const video = document.createElement("video");
+  video.muted = true;
+  video.preload = "auto";
+  video.playsInline = true;
+
+  video.onloadedmetadata = function() {
+    video.currentTime = Math.min(0.5, video.duration / 2);
+  };
+
+  video.onseeked = function() {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 360;
+
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, 640, 360);
+
+      const img = el(imageId);
+      if (img) img.src = canvas.toDataURL("image/jpeg", 0.75);
+    } catch (error) {
+      console.log("Thumbnail তৈরি হয়নি:", error);
+    }
+
+    video.removeAttribute("src");
+    video.load();
+  };
+
+  video.onerror = function() {
+    console.log("Thumbnail লোড হয়নি");
+  };
+
+  video.src = videoUrl;
+  video.load();
 }
 
 function openVideo(videoId) {
