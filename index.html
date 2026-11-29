@@ -507,6 +507,28 @@ function renderVideos() {
   if (btn) btn.style.display = "inline-block";
  }
 
+ const btn = el("claim-" + videoId);
+if (btn) btn.style.display = "inline-block";
+}
+
+// এর ঠিক নিচে claimReward() কোড বসবে
+async function claimReward(videoId) {
+  if (!completedVideos.has(videoId)) {
+    return alert("আগে সম্পূর্ণ ভিডিও দেখুন");
+  }
+
+  const { data, error } = await db.rpc("claim_video_reward", {
+    p_video_id: videoId
+  });
+
+  if (error) {
+    alert("Reward Claim হয়নি: " + error.message);
+    return;
+  }
+
+  completedVideos.delete(videoId);
+  alert("Reward সফলভাবে Claim হয়েছে!");
+}
 // ADMIN VIDEO MANAGEMENT
 async function adminVideos(){
  if(!isAdmin)return toast("Admin only");
