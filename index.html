@@ -574,25 +574,92 @@ async function toggleHeaderBalance(){
 }
 
 async function homePanel(){
-el("stats").innerHTML=`
-  <div class="stat">
-   Role
-   <strong>${esc(isAdmin?"Admin":account?.role||"User")}</strong>
-  </div>
 
-  <div class="stat">
-   Status
-   <strong>${esc(isAdmin?"ADMIN":account?.status||"Active")}</strong>
+ if(isAdmin){
+  el("stats").innerHTML=`
+   <div class="stat">Role<strong>Admin</strong></div>
+   <div class="stat">Status<strong>ADMIN</strong></div>
+  `;
+  el("panel").innerHTML=`
+   <h2>Admin Dashboard</h2>
+   <p>সকল User ID, ভিডিও এবং Withdrawal পরিচালনা করুন।</p>
+  `;
+  return;
+ }
+
+ const role=normalizeRole(account?.role);
+
+ if(["team_leader","trainer"].includes(role)){
+  el("stats").innerHTML=`
+   <div class="stat">Role<strong>${esc(role)}</strong></div>
+   <div class="stat">Status<strong>${esc(account?.status||"active")}</strong></div>
+  `;
+  el("panel").innerHTML=`
+   <h2>Team Dashboard</h2>
+   <p>আপনার Team তথ্য দেখতে My Team নির্বাচন করুন।</p>
+  `;
+  return;
+ }
+
+ el("welcome").textContent="User Dashboard";
+ el("roleText").textContent="";
+
+ el("stats").innerHTML=`
+  <div class="user-info-box" style="grid-column:1/-1">
+   <div class="user-info-row">
+    <span>User</span>
+    <b>${esc(account?.full_name||"User")}</b>
+   </div>
+   <div class="user-info-row">
+    <span>Role</span>
+    <b>user</b>
+   </div>
+   <div class="user-info-row">
+    <span>Status</span>
+    <span class="user-status">${esc(account?.status||"active")}</span>
+   </div>
   </div>
  `;
- 
- if(isAdmin){
-  el("panel").innerHTML="<h2>Admin Dashboard</h2><p>সকল User ID, ভিডিও এবং Withdrawal পরিচালনা করুন।</p>";
- }else if(["team_leader","trainer"].includes(normalizeRole(account?.role))){
-  el("panel").innerHTML="<h2>Team Dashboard</h2><p>আপনার Team তথ্য দেখতে My Team নির্বাচন করুন।</p>";
- }else{
-  el("panel").innerHTML="<h2>User Dashboard</h2><p>ভিডিও দেখে আয় শুরু করতে Videos নির্বাচন করুন।</p>";
- }
+
+ el("panel").innerHTML=`
+  <div class="user-option-grid">
+
+   <div class="user-option">
+    <img src="https://cdn.simpleicons.org/gmail/EA4335" alt="Gmail Logo">
+    <b>Gmail</b>
+   </div>
+
+   <div class="user-option">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M3 7l9-4 9 4-9 4-9-4z"/>
+     <path d="M3 7v10l9 4 9-4V7"/>
+     <path d="M12 11v10"/>
+    </svg>
+    <b>Product</b>
+   </div>
+
+   <div class="user-option">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M3 13v-2a9 9 0 0118 0v2"/>
+     <rect x="2" y="12" width="5" height="8" rx="2"/>
+     <rect x="17" y="12" width="5" height="8" rx="2"/>
+     <path d="M17 20a5 5 0 01-5 2h-2"/>
+    </svg>
+    <b>Support</b>
+   </div>
+
+   <div class="user-option">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M3 7h18l-2 14H5L3 7z"/>
+     <path d="M8 9V6a4 4 0 018 0v3"/>
+     <path d="M9 14h6"/>
+    </svg>
+    <b>My Order</b>
+   </div>
+
+  </div>
+ `;
+}
 }
  function createPanel(){
  el("panel").innerHTML=`
