@@ -222,6 +222,22 @@ a {
 .bottom-nav-item:first-child{
   color:#2563eb;
 }
+ .bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:9999;
+  margin:0;
+  border-radius:14px 14px 0 0;
+  padding:12px 5px calc(12px + env(safe-area-inset-bottom));
+  background:#fff;
+  box-shadow:0 -3px 15px #00000018;
+}
+
+body{
+  padding-bottom:85px;
+}
 </style>
 </head>
 <body>
