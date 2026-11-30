@@ -1034,19 +1034,18 @@ function openVideo(videoId) {
   }
 
   el("videosPanel").innerHTML = `
-    <button onclick="renderVideos()">← সব ভিডিও</button>
-
-    <h3>${esc(video.title || "ভিডিও")}</h3>
 
     <video
-  controls
-  playsinline
-  preload="metadata"
-  style="display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:8px"
-  onended="showClaimButton(${video.id})"
->
-  <source src="${esc(getVideoUrl(video))}" type="video/mp4">
-</video>
+      controls
+      playsinline
+      preload="metadata"
+      style="display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:10px"
+      onended="showClaimButton(${video.id})"
+    >
+      <source src="${esc(getVideoUrl(video))}" type="video/mp4">
+    </video>
+
+    <h3>${esc(video.title || "ভিডিও")}</h3>
 
     <p>Reward: ${Number(video.reward).toFixed(2)} টাকা</p>
 
@@ -1057,16 +1056,11 @@ function openVideo(videoId) {
     >
       Reward Claim
     </button>
+
+    <button onclick="renderVideos()" style="width:100%;margin-top:12px">
+      ← সব ভিডিও
+    </button>
   `;
-}
-
-function showClaimButton(videoId) {
-  if (!completedVideos.has(videoId)) {
-    completedVideos.add(videoId);
-  }
-
-  const btn = el("claim-" + videoId);
-  if (btn) btn.style.display = "inline-block";
 }
 // এর ঠিক নিচে claimReward() কোড বসবে
 async function claimReward(videoId) {
