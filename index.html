@@ -45,7 +45,68 @@ td,th{padding:9px;border-bottom:1px solid #e5e7eb;text-align:left}
 #toast{display:none;position:fixed;bottom:15px;left:5%;width:90%;background:#172b4d;color:white;padding:13px;border-radius:10px;z-index:110}
 a{color:#155eef}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
+/* USER DASHBOARD DESIGN */
 
+.user-info-box{
+  background:#fff;
+  border:1px solid #e5eaf3;
+  border-radius:12px;
+  padding:13px 15px;
+  margin-bottom:15px;
+  box-shadow:0 3px 12px #1234560d;
+}
+
+.user-info-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:9px 0;
+  font-size:14px;
+  border-bottom:1px solid #edf0f5;
+}
+
+.user-info-row:last-child{
+  border-bottom:0;
+}
+
+.user-status{
+  color:#16a34a;
+  background:#dcfce7;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.user-option-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:15px;
+}
+
+.user-option{
+  background:#fff;
+  border:1px solid #e5eaf3;
+  border-radius:13px;
+  padding:17px 8px;
+  text-align:center;
+  box-shadow:0 3px 12px #1234560d;
+}
+
+.user-option img,
+.user-option svg{
+  width:43px;
+  height:43px;
+  object-fit:contain;
+  margin-bottom:8px;
+}
+
+.user-option b{
+  display:block;
+  font-size:14px;
+  color:#173b70;
+}
 /* NEW COLOR THEME */
 
 body {
