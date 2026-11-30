@@ -994,7 +994,6 @@ box.style.gap = "12px";
           pointer-events:none;
         "
       ></video>
-      </div>
 
       <h3>${esc(v.title || "ভিডিও")}</h3>
 
@@ -1055,6 +1054,7 @@ function openVideo(videoId) {
     >
       <source src="${esc(getVideoUrl(video))}" type="video/mp4">
     </video>
+    </div>
 
     <h3>${esc(video.title || "ভিডিও")}</h3>
 
