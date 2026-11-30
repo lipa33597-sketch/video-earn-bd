@@ -1035,6 +1035,7 @@ function generateVideoThumbnail(videoUrl, imageId) {
 }
 
 
+
 function openVideo(videoId) {
   const video = cachedVideos.find(v => Number(v.id) === Number(videoId));
 
@@ -1044,32 +1045,41 @@ function openVideo(videoId) {
   }
 
   el("videosPanel").innerHTML = `
-  <h3>${esc(video.title || "ভিডিও")}</h3>
-  <div style="width:100%;max-width:100%;margin:0;padding:0;overflow:hidden">
-    <video
-      controls
-      playsinline
-      preload="metadata"
-      style="display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:0;box-sizing:border-box;margin:0 auto"
-      onended="window.showClaimButton(${video.id})"
-    >
-      <source src="${esc(getVideoUrl(video))}" type="video/mp4">
-    </video>
+    <div style="display:block;width:100%;max-width:100%;box-sizing:border-box;">
+
+      <h3 style="display:block;width:100%;text-align:center;margin:0 0 12px;padding:0;">
+        ${esc(video.title || "ভিডিও")}
+      </h3>
+
+      <div style="display:block;width:100%;max-width:100%;aspect-ratio:16/9;position:relative;margin:0 auto;padding:0;overflow:hidden;background:#000;">
+        <video
+          controls
+          playsinline
+          preload="metadata"
+          style="position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;background:#000;"
+          onended="window.showClaimButton(${video.id})"
+        >
+          <source src="${esc(getVideoUrl(video))}" type="video/mp4">
+        </video>
+      </div>
+
+      <p style="text-align:center;margin:12px 0;">
+        Reward: ${Number(video.reward).toFixed(2)} টাকা
+      </p>
+
+      <button
+        id="claim-${video.id}"
+        style="display:none"
+        onclick="claimReward(${video.id})"
+      >
+        Reward Claim
+      </button>
+
+      <button onclick="renderVideos()" style="width:100%;margin-top:12px">
+        ← সব ভিডিও
+      </button>
+
     </div>
-
-    <p>Reward: ${Number(video.reward).toFixed(2)} টাকা</p>
-
-    <button
-      id="claim-${video.id}"
-      style="display:none"
-      onclick="claimReward(${video.id})"
-    >
-      Reward Claim
-    </button>
-
-    <button onclick="renderVideos()" style="width:100%;margin-top:12px">
-      ← সব ভিডিও
-    </button>
   `;
 }
 
