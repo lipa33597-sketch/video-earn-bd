@@ -1049,7 +1049,7 @@ function openVideo(videoId) {
       playsinline
       preload="metadata"
       style="display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:10px"
-      onended="showClaimButton(${video.id})"
+      onended="window.showClaimButton(${video.id})"
     >
       <source src="${esc(getVideoUrl(video))}" type="video/mp4">
     </video>
