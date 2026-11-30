@@ -1034,6 +1034,7 @@ function generateVideoThumbnail(videoUrl, imageId) {
   video.load();
 }
 
+
 function openVideo(videoId) {
   const video = cachedVideos.find(v => Number(v.id) === Number(videoId));
 
@@ -1043,8 +1044,11 @@ function openVideo(videoId) {
   }
 
   el("videosPanel").innerHTML = `
-
-    style="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,0.15)"
+    <video
+      controls
+      playsinline
+      preload="metadata"
+      style="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,0.15)"
       onended="window.showClaimButton(${video.id})"
     >
       <source src="${esc(getVideoUrl(video))}" type="video/mp4">
@@ -1067,6 +1071,7 @@ function openVideo(videoId) {
     </button>
   `;
 }
+
  window.showClaimButton = function(videoId) {
   if (!completedVideos.has(Number(videoId))) {
     completedVideos.add(Number(videoId));
