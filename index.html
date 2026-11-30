@@ -1044,6 +1044,7 @@ function openVideo(videoId) {
   }
 
   el("videosPanel").innerHTML = `
+  <h3>${esc(video.title || "ভিডিও")}</h3>
   <div style="width:100%;max-width:100%;margin:0;padding:0;overflow:hidden">
     <video
       controls
