@@ -1781,7 +1781,8 @@ async function saveTrainingLink(id) {
   const link = el("training-link-" + id).value.trim();
 
   if (link && !/^https:\/\/meet\.google\.com\/[a-z0-9-]+\/?$/i.test(link)) {
-    return toast("সঠিক Google Meet Link দিন");
+  alert("ভুল Google Meet Link: " + link);
+  return;
   }
 
   const { error } = await db
