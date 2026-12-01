@@ -1183,8 +1183,16 @@ box.style.gap = "12px";
   videos.forEach(v => {
     generateVideoThumbnail(getVideoUrl(v), "thumb-" + v.id);
   });
-}
 
+if(videosHasMore){
+ box.innerHTML += `
+  <button onclick="loadMoreVideos()"
+   style="grid-column:1/-1;width:100%;padding:12px;">
+   আরও ভিডিও দেখুন
+  </button>
+ `;
+}
+   }
 function generateVideoThumbnail(videoUrl, imageId) {
   const video = el(imageId);
   if (!video || !videoUrl) return;
