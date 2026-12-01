@@ -681,7 +681,46 @@ if(tab==="logout")return await logout();
   p.innerHTML=`<div class="notice">Error: ${esc(e.message||e)}<br>Database table, column অথবা RPC যাচাই করুন।</div>`;
  }
 }
+async function referralPanel(){
+ const {data,error}=await db.rpc("get_my_referral_summary");
 
+ if(error){
+  return el("panel").innerHTML =
+   `<div class="notice">Referral Error: ${esc(error.message)}</div>`;
+ }
+
+ const code=data?.referral_code || "";
+ const link=window.location.origin+
+   window.location.pathname+"?ref="+encodeURIComponent(code);
+
+ el("panel").innerHTML=`
+  <h2>My Referral</h2>
+  <p>আপনার Referral Link শেয়ার করে নতুন User যুক্ত করুন।</p>
+
+  <label>Your Referral Code</label>
+  <input value="${esc(code)}" readonly>
+
+  <label>Your Referral Link</label>
+  <input id="myReferralLink" value="${esc(link)}" readonly>
+
+  <button onclick="copyMyReferralLink()"
+   style="width:100%;margin-top:10px">
+   Copy Referral Link
+  </button>
+
+  <div class="notice" style="margin-top:15px">
+   Total Referrals: ${Number(data?.total_referrals||0)}<br>
+   Total Referral Bonus: ৳${Number(data?.total_bonus||0).toFixed(2)}
+  </div>
+ `;
+}
+
+function copyMyReferralLink(){
+ const link=el("myReferralLink").value;
+ navigator.clipboard.writeText(link)
+  .then(()=>toast("Referral Link Copy হয়েছে!"))
+  .catch(()=>toast("Link Copy করা যায়নি"));
+}
 async function getBalance(){
  const {data,error}=await db.from("wallet_balances")
   .select("*").eq("user_id",currentUser.id).maybeSingle();
