@@ -1778,7 +1778,11 @@ alert("Total Classes: " + (data ? data.length : 0));
 // SAVE MEET LINK
 async function saveTrainingLink(id) {
  alert("Save Button Working");
-  const link = el("training-link-" + id).value.trim();
+  let link = el("training-link-" + id).value.trim();
+
+if (link && !/^https?:\/\//i.test(link)) {
+  link = "https://" + link;
+}
 
   if (link && !/^https:\/\/meet\.google\.com\/[a-z0-9-]+\/?$/i.test(link)) {
   alert("ভুল Google Meet Link: " + link);
