@@ -1601,6 +1601,29 @@ el("headerBalanceBtn").dataset.showing = "no";
 
 restoreSession();
 console.log("VIDEO EARN BD SCRIPT LOADED");
+ function openGmailConnect() {
+  el("panel").innerHTML = `
+    <div style="padding:15px">
+      <h2>Gmail Connect (avail: 3)</h2>
+
+      <button onclick="window.open('https://wa.me/8801644925789?text='+encodeURIComponent('আপনার জিমেইলটি দিন।'),'_blank')">
+        Add Gmail
+      </button>
+
+      <p>ভুল বা ভুয়া জিমেইল দিলে কোনো পেমেন্ট করা হবে না এবং আপনার আইডি অফ করে দেওয়া হবে।</p>
+
+      <div style="display:flex;justify-content:space-around;text-align:center;margin:20px 0">
+        <div><h2>0</h2>Pending</div>
+        <div><h2>0</h2>Approved</div>
+        <div><h2>0</h2>Rejected</div>
+      </div>
+
+      <p style="text-align:center">No connect found in last 30 days</p>
+
+      <button onclick="showUserDashboard()" style="width:100%">← Back</button>
+    </div>
+  `;
+ }
 </script>
 </body>
 </html>
