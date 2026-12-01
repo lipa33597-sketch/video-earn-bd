@@ -457,9 +457,18 @@ function showLogin(){
  el("loginTitle").textContent=titles[selectedLoginRole]||"User Login";
 }
 window.showRegister = showRegister;
+
 function showRegister(){
  el("loginBox").classList.add("hidden");
  el("registerBox").classList.remove("hidden");
+
+ const params = new URLSearchParams(window.location.search);
+ const referralCode = params.get("ref");
+
+ if(referralCode){
+  el("regReferral").value = referralCode.toUpperCase();
+  el("regReferral").readOnly = true;
+ }
 }
 
 async function login(){
