@@ -318,6 +318,14 @@ body{
   <input id="loginPhone" placeholder="01XXXXXXXXX">
   <label>Password</label>
   <input id="loginPassword" type="password" placeholder="Password">
+
+<p id="passwordError" style="color:red;font-size:13px;display:none;">
+  আপনার পাসওয়ার্ডটি সঠিক নয়
+</p>
+
+<button style="width:100%" onclick="login()">Login</button>
+
+<p>অ্যাকাউন্ট নেই? <a href="#" onclick="showRegister();return false">Register করুন</a></p>
   <button style="width:100%" onclick="login()">Login</button>
   <p>অ্যাকাউন্ট নেই? <a href="#" onclick="showRegister();return false">Register করুন</a></p>
  </div>
