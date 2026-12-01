@@ -1086,7 +1086,34 @@ async function userVideos(){
 
  renderVideos();
 }
+async function loadMoreVideos(){
+ if(videosLoading || !videosHasMore) return;
 
+ videosLoading = true;
+
+ try{
+  const from = videoPage * VIDEO_PAGE_SIZE;
+  const to = from + VIDEO_PAGE_SIZE - 1;
+
+  const {data,error}=await db.from("video_tasks")
+   .select("*")
+   .eq("is_active",true)
+   .order("created_at",{ascending:false})
+   .range(from,to);
+
+  if(error) throw error;
+
+  cachedVideos = [...cachedVideos,...(data||[])];
+  videoPage++;
+  videosHasMore = data.length === VIDEO_PAGE_SIZE;
+
+  renderVideos();
+ }catch(e){
+  toast("ভিডিও লোড হয়নি: "+e.message);
+ }finally{
+  videosLoading = false;
+ }
+}
 function getVideoUrl(v){
  return v.video_url||v.youtube_url||v.url||"";
 }
