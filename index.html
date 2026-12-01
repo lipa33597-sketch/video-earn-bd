@@ -1714,7 +1714,12 @@ async function adminTraining() {
     .select("*")
     .order("id");
 
-  if (error) return toast(error.message);
+if (error) {
+  alert("Database Error: " + error.message);
+  return;
+}
+
+alert("Total Classes: " + (data ? data.length : 0));
 
   el("panel").innerHTML = `
     <h2>Training Management</h2>
