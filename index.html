@@ -451,7 +451,26 @@ function phoneEmail(phone){
 }
 
 function showLogin(){
+
+ const referralCode = new URLSearchParams(window.location.search).get("ref");
+
+ if(referralCode){
+  showRegister();
+  return;
+ }
+
  el("loginBox").classList.remove("hidden");
+ el("registerBox").classList.add("hidden");
+
+ const titles={
+  admin:"Admin Login",
+  trainer:"Trainer Login",
+  team_leader:"Team Leader Login",
+  user:"User Login"
+ };
+
+ el("loginTitle").textContent=titles[selectedLoginRole]||"User Login";
+}
  el("registerBox").classList.add("hidden");
  const titles={admin:"Admin Login",trainer:"Trainer Login",team_leader:"Team Leader Login",user:"User Login"};
  el("loginTitle").textContent=titles[selectedLoginRole]||"User Login";
