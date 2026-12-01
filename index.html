@@ -1661,50 +1661,69 @@ console.log("VIDEO EARN BD SCRIPT LOADED");
   `;
  }
  function openTraining() {
-  const courses = [
-    "WELCOME & A.O.C.K",
-    "Photo Editing",
-    "Suhi Holi Quran",
-    "Lead Genaration",
-    "Video Editing",
-    "Gmail Markating",
-    "Social Marketing",
-    "Data Entry",
-    "Graphic Designe",
-    "Digital Marketing",
-    "Facebook Marketing"
-  ];
+  
+async function openTraining() {
+  el("panel").innerHTML = `
+    <div style="padding:15px">
+      <h2>Training Center</h2>
+      <p>Join your classes through Google Meet.</p>
+      <p>Loading classes...</p>
+    </div>
+  `;
+
+  const { data, error } = await db
+    .from("training_classes")
+    .select("*")
+    .eq("is_active", true)
+    .order("id");
+
+  if (error) {
+    el("panel").innerHTML = `
+      <h2>Training Center</h2>
+      <p>Training load failed: ${error.message}</p>
+    `;
+    return;
+  }
 
   el("panel").innerHTML = `
     <div style="padding:15px">
       <h2>Training Center</h2>
       <p>Join your classes through Google Meet.</p>
 
-      ${courses.map((name, i) => `
-        <div style="
-          background:white;
-          padding:15px;
-          margin:12px 0;
-          border-radius:12px;
-          box-shadow:0 2px 10px #0001;
-        ">
-          <small style="color:#2563eb">CLASS ${i + 1}</small>
-          <h3>${name}</h3>
-          <p style="color:#64748b">Google Meet Class</p>
-          <button disabled style="
-            width:100%;
-            padding:11px;
-            border:0;
-            border-radius:8px;
-            background:#9ca3af;
-            color:white;
-          ">Join Google Meet</button>
-        </div>
-      `).join("")}
+      ${
+        data.length === 0
+          ? "<p>No active classes available right now.</p>"
+          : data.map((c, i) => `
+            <div style="
+              background:white;
+              padding:15px;
+              margin:12px 0;
+              border-radius:12px;
+              box-shadow:0 2px 10px #0001;
+            ">
+              <small style="color:#2563eb">CLASS ${i + 1}</small>
+              <h3>${c.class_name}</h3>
+              <p style="color:#64748b">Google Meet Class</p>
+
+              ${
+                c.meet_link
+                  ? `<a href="${c.meet_link}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       style="display:block;text-align:center;width:100%;box-sizing:border-box;padding:11px;background:#2563eb;color:white;border-radius:8px;text-decoration:none;font-weight:bold">
+                       Join Google Meet
+                     </a>`
+                  : `<button disabled style="width:100%;padding:11px;background:#9ca3af;color:white;border:0;border-radius:8px">
+                       Link Not Available
+                     </button>`
+              }
+            </div>
+          `).join("")
+      }
     </div>
   `;
- }
- 
+}
+  
 // ADMIN TRAINING MANAGEMENT
 async function adminTraining() {
   if (!isAdmin) return toast("Admin only");
