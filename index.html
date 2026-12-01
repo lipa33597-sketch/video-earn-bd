@@ -468,8 +468,14 @@ async function login(){
  if(!phone||!password)return toast("মোবাইল ও Password দিন");
 
  const {data,error}=await db.auth.signInWithPassword({email:phoneEmail(phone),password});
- if(error)return toast(error.message);
 
+if(error){
+  el("passwordError").style.display = "block";
+  el("passwordError").textContent = "আপনার পাসওয়ার্ডটি সঠিক নয়";
+  return;
+}
+
+el("passwordError").style.display = "none";
  const user=data.user;
  const admin=await checkAdmin(user.id);
 
