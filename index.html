@@ -1392,33 +1392,75 @@ async function saveVideo(){
  const description=el("vDesc").value.trim();
  const reward=Number(el("vReward").value);
 
- if(!title||!file||!Number.isFinite(reward)||reward<0)return toast("সব তথ্য সঠিকভাবে দিন");
- if(file.type!=="video/mp4"&&!file.name.toLowerCase().endsWith(".mp4"))return toast("শুধু MP4 ভিডিও আপলোড করুন");
+ if(!title||!file||!Number.isFinite(reward)||reward<0)
+  return toast("সব তথ্য সঠিকভাবে দিন");
+
+ if(file.type!=="video/mp4"&&!file.name.toLowerCase().endsWith(".mp4"))
+  return toast("শুধু MP4 ভিডিও আপলোড করুন");
 
  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
- const path=Date.now()+"-"+safeName;
+ const time=Date.now();
+ const path=time+"-"+safeName;
+ const thumbPath="thumbnails/"+time+".jpg";
 
- toast("ভিডিও Upload হচ্ছে...");
+ let videoUploaded=false;
+ let thumbUploaded=false;
 
- const {error:uploadError}=await db.storage.from("video-files")
-  .upload(path,file,{contentType:"video/mp4"});
- if(uploadError)return toast(uploadError.message);
+ try{
+  toast("ভিডিও Upload হচ্ছে...");
 
- const {data:urlData}=db.storage.from("video-files").getPublicUrl(path);
+  const {error:uploadError}=await db.storage
+   .from("video-files")
+   .upload(path,file,{contentType:"video/mp4"});
 
- const {error}=await db.from("video_tasks").insert({
-  title,description,video_url:urlData.publicUrl,reward,is_active:true
- });
+  if(uploadError)throw uploadError;
+  videoUploaded=true;
 
- if(error){
-  await db.storage.from("video-files").remove([path]);
-  return toast(error.message);
+  toast("Thumbnail তৈরি হচ্ছে...");
+
+  const thumbnail=await generateThumbnailBlob(file);
+
+  const {error:thumbError}=await db.storage
+   .from("video-files")
+   .upload(thumbPath,thumbnail,{
+    contentType:"image/jpeg"
+   });
+
+  if(thumbError)throw thumbError;
+  thumbUploaded=true;
+
+  const {data:videoUrl}=db.storage
+   .from("video-files").getPublicUrl(path);
+
+  const {data:thumbUrl}=db.storage
+   .from("video-files").getPublicUrl(thumbPath);
+
+  const {error}=await db.from("video_tasks").insert({
+   title,
+   description,
+   video_url:videoUrl.publicUrl,
+   thumbnail_url:thumbUrl.publicUrl,
+   reward,
+   is_active:true
+  });
+
+  if(error)throw error;
+
+  toast("ভিডিও ও Thumbnail Upload হয়েছে!");
+  await adminVideos();
+
+ }catch(e){
+  if(videoUploaded){
+   await db.storage.from("video-files").remove([path]);
+  }
+
+  if(thumbUploaded){
+   await db.storage.from("video-files").remove([thumbPath]);
+  }
+
+  toast("Upload সমস্যা: "+e.message);
  }
-
- toast("ভিডিও Upload হয়েছে");
- await adminVideos();
 }
-
 async function editVideo(id){
  if(!isAdmin)return toast("Admin only");
 
