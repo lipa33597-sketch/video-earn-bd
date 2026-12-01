@@ -1708,7 +1708,7 @@ console.log("VIDEO EARN BD SCRIPT LOADED");
 // ADMIN TRAINING MANAGEMENT
 async function adminTraining() {
   if (!isAdmin) return toast("Admin only");
-
+    alert("Admin Check Passed");
   const { data, error } = await db
     .from("training_classes")
     .select("*")
