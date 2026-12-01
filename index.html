@@ -1702,6 +1702,12 @@ el("headerBalanceBtn").dataset.showing = "no";
  }
 });
 
+const initialReferralCode = new URLSearchParams(window.location.search).get("ref");
+
+if(initialReferralCode){
+ showRegister();
+}
+
 restoreSession();
 console.log("VIDEO EARN BD SCRIPT LOADED");
  function openGmailConnect() {
