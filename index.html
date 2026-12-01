@@ -1133,13 +1133,14 @@ function embedUrl(url){
 
    function renderVideos() {
   const box = el("videosPanel");
-if (!box) return;
+  if (!box) return;
 
-box.style.display = "grid";
-box.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
-box.style.gap = "12px";
+  box.style.display = "grid";
+  box.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
+  box.style.gap = "12px";
 
   const videos = cachedVideos.filter(v => v.is_active);
+
   if (!videos.length) {
     box.innerHTML = "<p>এখন কোনো ভিডিও নেই।</p>";
     return;
@@ -1153,20 +1154,40 @@ box.style.gap = "12px";
       background:var(--card,#ffffff);
       border:1px solid #ddd;
     ">
-      <video
-        id="thumb-${v.id}"
-        muted
-        playsinline
-        preload="auto"
-        style="
-          width:100%;
-          aspect-ratio:16/9;
-          object-fit:cover;
-          border-radius:10px;
-          background:#222;
-          pointer-events:none;
-        "
-      ></video>
+
+      ${
+        v.thumbnail_url
+        ? `
+          <img
+            src="${esc(v.thumbnail_url)}"
+            alt="ভিডিও Thumbnail"
+            loading="lazy"
+            style="
+              width:100%;
+              aspect-ratio:16/9;
+              object-fit:cover;
+              border-radius:10px;
+              background:#222;
+            "
+          >
+        `
+        : `
+          <video
+            id="thumb-${v.id}"
+            muted
+            playsinline
+            preload="metadata"
+            style="
+              width:100%;
+              aspect-ratio:16/9;
+              object-fit:cover;
+              border-radius:10px;
+              background:#222;
+              pointer-events:none;
+            "
+          ></video>
+        `
+      }
 
       <h3>${esc(v.title || "ভিডিও")}</h3>
 
@@ -1180,19 +1201,25 @@ box.style.gap = "12px";
     </div>
   `).join("");
 
-  videos.forEach(v => {
-    generateVideoThumbnail(getVideoUrl(v), "thumb-" + v.id);
-  });
+  videos
+    .filter(v => !v.thumbnail_url)
+    .forEach(v => {
+      generateVideoThumbnail(
+        getVideoUrl(v),
+        "thumb-" + v.id
+      );
+    });
 
-if(videosHasMore){
- box.innerHTML += `
-  <button onclick="loadMoreVideos()"
-   style="grid-column:1/-1;width:100%;padding:12px;">
-   আরও ভিডিও দেখুন
-  </button>
- `;
-}
-   }
+  if (videosHasMore) {
+    box.innerHTML += `
+      <button onclick="loadMoreVideos()"
+        style="grid-column:1/-1;width:100%;padding:12px;">
+        আরও ভিডিও দেখুন
+      </button>
+    `;
+  }
+  }
+    
 function generateVideoThumbnail(videoUrl, imageId) {
   const video = el(imageId);
   if (!video || !videoUrl) return;
