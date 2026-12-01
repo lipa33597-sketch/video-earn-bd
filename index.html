@@ -1063,15 +1063,28 @@ el("passwordError").style.display = "none";
 
 // VIDEO MANAGEMENT
 async function userVideos(){
+ videoPage = 0;
+ videosHasMore = true;
+ videosLoading = false;
+ cachedVideos = [];
+
  const {data,error}=await db.from("video_tasks")
-  .select("*").eq("is_active",true).order("created_at",{ascending:false});
+  .select("*")
+  .eq("is_active",true)
+  .order("created_at",{ascending:false})
+  .range(0,VIDEO_PAGE_SIZE-1);
+
  if(error)throw error;
 
  cachedVideos=data||[];
+ videoPage=1;
+ videosHasMore=cachedVideos.length===VIDEO_PAGE_SIZE;
+
  el("panel").innerHTML=`
-<h2>ভিডিও দেখে আয় করুন</h2>
-<div id="videosPanel"></div>`;
-renderVideos();
+  <h2>ভিডিও দেখে আয় করুন</h2>
+  <div id="videosPanel"></div>`;
+
+ renderVideos();
 }
 
 function getVideoUrl(v){
