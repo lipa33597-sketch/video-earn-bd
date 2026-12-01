@@ -451,14 +451,19 @@ function phoneEmail(phone){
 }
 
 function showLogin(){
+ 
+ el("loginBox").classList.remove("hidden");
+ el("registerBox").classList.add("hidden");
 
- const referralCode = new URLSearchParams(window.location.search).get("ref");
+ const titles={
+  admin:"Admin Login",
+  trainer:"Trainer Login",
+  team_leader:"Team Leader Login",
+  user:"User Login"
+ };
 
- if(referralCode){
-  showRegister();
-  return;
+ el("loginTitle").textContent=titles[selectedLoginRole]||"User Login";
  }
-
  el("loginBox").classList.remove("hidden");
  el("registerBox").classList.add("hidden");
 
