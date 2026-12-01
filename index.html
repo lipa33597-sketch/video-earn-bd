@@ -1702,6 +1702,85 @@ console.log("VIDEO EARN BD SCRIPT LOADED");
     </div>
   `;
  }
+ 
+// ADMIN TRAINING MANAGEMENT
+async function adminTraining() {
+  if (!isAdmin) return toast("Admin only");
+
+  const { data, error } = await db
+    .from("training_classes")
+    .select("*")
+    .order("id");
+
+  if (error) return toast(error.message);
+
+  el("panel").innerHTML = `
+    <h2>Training Management</h2>
+    <p>প্রতিটি ক্লাসের Google Meet লিংক যোগ করুন।</p>
+
+    ${data.map(c => `
+      <div style="background:white;padding:14px;margin:12px 0;border-radius:12px;box-shadow:0 2px 8px #0001">
+        <b>${c.class_name}</b>
+        <p style="color:#64748b">
+          Status: ${c.is_active ? "Active" : "Inactive"}
+        </p>
+
+        <input
+          id="training-link-${c.id}"
+          type="url"
+          placeholder="Google Meet Link"
+          style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;border:1px solid #ddd;border-radius:8px"
+        >
+
+        <button onclick="saveTrainingLink(${c.id})"
+          style="width:100%;padding:11px;background:#2563eb;color:white;border:0;border-radius:8px;margin-bottom:8px">
+          Save Meet Link
+        </button>
+
+        <button onclick="toggleTrainingClass(${c.id},${!c.is_active})"
+          style="width:100%;padding:11px;background:${c.is_active ? '#dc2626' : '#16a34a'};color:white;border:0;border-radius:8px">
+          ${c.is_active ? "বন্ধ করুন" : "চালু করুন"}
+        </button>
+      </div>
+    `).join("")}
+  `;
+
+  data.forEach(c => {
+    el("training-link-" + c.id).value = c.meet_link || "";
+  });
+}
+
+// SAVE MEET LINK
+async function saveTrainingLink(id) {
+  const link = el("training-link-" + id).value.trim();
+
+  if (link && !/^https:\/\/meet\.google\.com\/[a-z0-9-]+\/?$/i.test(link)) {
+    return toast("সঠিক Google Meet Link দিন");
+  }
+
+  const { error } = await db
+    .from("training_classes")
+    .update({ meet_link: link || null })
+    .eq("id", id);
+
+  if (error) return toast(error.message);
+
+  toast("Meet Link Saved");
+  adminTraining();
+}
+
+// ON / OFF CLASS
+async function toggleTrainingClass(id, active) {
+  const { error } = await db
+    .from("training_classes")
+    .update({ is_active: active })
+    .eq("id", id);
+
+  if (error) return toast(error.message);
+
+  toast("Class Status Updated");
+  adminTraining();
+}
 </script>
 </body>
 </html>
