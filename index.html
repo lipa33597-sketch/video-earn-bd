@@ -1612,6 +1612,7 @@ db.auth.onAuthStateChange((event,session)=>{
   currentUser=null;account=null;isAdmin=false;selectedLoginRole="user";
   el("app").classList.add("hidden");
   el("auth").classList.remove("hidden");
+  el("bottomNav").style.display = "none";
   el("headerBalanceBtn").classList.add("hidden");
 el("headerBalanceBtn").innerHTML = "৳ Balance";
 el("headerBalanceBtn").dataset.showing = "no";
