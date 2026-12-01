@@ -986,7 +986,12 @@ async function changeStatus(uid,status){
   target_user_id:uid,
   new_status:status
  });
- if(error)return toast(error.message);
+ if(error){
+  el("passwordError").style.display = "block";
+  return;
+}
+
+el("passwordError").style.display = "none";
 
  toast("Status পরিবর্তন হয়েছে");
  await usersPanel();
