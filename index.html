@@ -428,6 +428,7 @@ function menuLogin(role){
  el("menuBox").style.display="none";
  el("auth").classList.remove("hidden");
  el("app").classList.add("hidden");
+ el("bottomNav").style.display = "none";
  showLogin();
  const titles={admin:"Admin Login",trainer:"Trainer Login",team_leader:"Team Leader Login",user:"User Login"};
  el("loginTitle").textContent=titles[role];
