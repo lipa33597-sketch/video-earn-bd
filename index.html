@@ -1174,10 +1174,14 @@ async function claimReward(videoId) {
     p_video_id: videoId
   });
 
-  if (error) {
+if (error) {
+  if (error.message.includes("১০টি ভিডিও")) {
+    alert("🎉 আজকের ১০টি Reward সম্পূর্ণ হয়েছে!\n\nআগামীকাল আবার ভিডিও দেখে আয় করতে পারবেন।");
+  } else {
     alert("Reward Claim হয়নি: " + error.message);
-    return;
   }
+  return;
+}
 
   completedVideos.delete(videoId);
   alert("Reward সফলভাবে Claim হয়েছে!");
