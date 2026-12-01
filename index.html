@@ -1789,10 +1789,13 @@ async function saveTrainingLink(id) {
     .update({ meet_link: link || null })
     .eq("id", id);
 
-  if (error) return toast(error.message);
+  if (error) {
+  alert("Save Error: " + error.message);
+  return;
+}
 
-  toast("Meet Link Saved");
-  adminTraining();
+alert("Database Save Successful");
+adminTraining();
 }
 
 // ON / OFF CLASS
