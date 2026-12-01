@@ -1348,7 +1348,42 @@ function renderAdminVideos(){
   <button onclick="deleteVideo('${v.id}')">Delete</button>
  </div>`).join(""):"কোনো ভিডিও আপলোড করা হয়নি";
 }
+async function generateThumbnailBlob(file){
+ return new Promise((resolve,reject)=>{
+  const video=document.createElement("video");
+  const url=URL.createObjectURL(file);
 
+  video.muted=true;
+  video.preload="metadata";
+
+  video.onloadedmetadata=()=>{
+   video.currentTime=Math.min(1,video.duration/2);
+  };
+
+  video.onseeked=()=>{
+   const canvas=document.createElement("canvas");
+   canvas.width=320;
+   canvas.height=180;
+
+   const ctx=canvas.getContext("2d");
+   ctx.drawImage(video,0,0,320,180);
+
+   canvas.toBlob(blob=>{
+    URL.revokeObjectURL(url);
+    if(blob) resolve(blob);
+    else reject(new Error("Thumbnail তৈরি হয়নি"));
+   },"image/jpeg",0.75);
+  };
+
+  video.onerror=()=>{
+   URL.revokeObjectURL(url);
+   reject(new Error("ভিডিও থেকে Thumbnail তৈরি করা যায়নি"));
+  };
+
+  video.src=url;
+  video.load();
+ });
+}
 async function saveVideo(){
  if(!isAdmin)return toast("Admin only");
 
