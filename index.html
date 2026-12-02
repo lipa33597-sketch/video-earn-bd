@@ -1665,31 +1665,87 @@ async function historyPanel(){
  `;
 }
 
-function withdrawPanel(){
- el("panel").innerHTML=`
- <h2>টাকা Withdraw করুন</h2>
+async function withdrawPanel() {
+    const panel = el("panel");
+    panel.innerHTML = "<p>Loading...</p>";
 
- <div class="notice">
-   সর্বনিম্ন Withdraw: <b>১০০ টাকা</b>
- </div>
+    const { data: account, error } = await db
+        .from("user_accounts")
+        .select("first_withdrawal_fee_status")
+        .eq("user_id", currentUser.id)
+        .single();
 
- <label>টাকার পরিমাণ</label>
- <input id="withdrawAmount" type="number" min="100" placeholder="সর্বনিম্ন ১০০ টাকা">
+    if (error || !account) {
+        panel.innerHTML = `<div class="notice">তথ্য পাওয়া যায়নি। আবার চেষ্টা করুন।</div>`;
+        return;
+    }
 
- <label>Payment Method</label>
- <select id="withdrawMethod">
-   <option value="bkash">bKash</option>
-   <option value="nagad">Nagad</option>
- </select>
+    const feeStatus = account.first_withdrawal_fee_status;
 
- <label>আপনার মোবাইল নম্বর</label>
- <input id="withdrawNumber" type="tel" placeholder="01XXXXXXXXX">
+    if (feeStatus !== "approved") {
+        let message = "";
 
- <button onclick="submitWithdraw()">
-   Withdraw Request পাঠান
- </button>
- `;
+        if (feeStatus === "pending") {
+            message = "আপনার ৪০০ টাকার Fee Request Admin-এর কাছে Pending আছে। Approval-এর জন্য অপেক্ষা করুন।";
+        } else if (feeStatus === "rejected") {
+            message = "আপনার আগের Fee Request Reject হয়েছে এবং ৪০০ টাকা ফেরত দেওয়া হয়েছে। আবার Request করতে পারেন।";
+        } else {
+            message = "প্রথম Withdrawal চালু করতে একবার ৪০০ টাকা দিতে হবে। Admin Reject করলে টাকা ফেরত দেওয়া হবে। Approve হলে ভবিষ্যতে আর কোনো Fee কাটবে না।";
+        }
+
+        panel.innerHTML = `
+            <h2>প্রথম Withdrawal Fee</h2>
+            <div class="notice">${message}</div>
+            ${feeStatus !== "pending" ? `
+                <h3>Fee: ৪০০ টাকা</h3>
+                <button onclick="payFirstWithdrawalFee()">
+                    ৪০০ টাকা দিয়ে Request করুন
+                </button>
+            ` : ""}
+        `;
+        return;
+    }
+
+    panel.innerHTML = `
+        <h2>টাকা Withdraw করুন</h2>
+        <div class="notice">
+            সর্বনিম্ন Withdraw: <b>১০০ টাকা</b><br>
+            একটি Request-এর পর পরবর্তী Request দিতে ৭ দিন অপেক্ষা করতে হবে।
+        </div>
+
+        <label>টাকার পরিমাণ</label>
+        <input id="withdrawAmount" type="number" min="100" placeholder="সর্বনিম্ন ১০০ টাকা">
+
+        <label>Payment Method</label>
+        <select id="withdrawMethod">
+            <option value="bkash">bKash</option>
+            <option value="nagad">Nagad</option>
+        </select>
+
+        <label>আপনার মোবাইল নম্বর</label>
+        <input id="withdrawNumber" type="tel" placeholder="01XXXXXXXXX">
+
+        <button onclick="submitWithdraw()">
+            Withdraw Request পাঠান
+        </button>
+    `;
 }
+ async function payFirstWithdrawalFee() {
+    if (!confirm("আপনার Wallet থেকে একবারের জন্য ৪০০ টাকা কাটা হবে। Admin Reject করলে টাকা ফেরত দেওয়া হবে। আপনি কি সম্মত?")) {
+        return;
+    }
+
+    const { data, error } = await db.rpc("pay_first_withdrawal_fee");
+
+    if (error) {
+        alert("Fee Request হয়নি: " + error.message);
+        return;
+    }
+
+    alert("৪০০ টাকার Fee Request সফল হয়েছে। Admin Approval-এর জন্য অপেক্ষা করুন।");
+    withdrawPanel();
+ }
+ 
  async function submitWithdraw() {
     const amount = Number(el("withdrawAmount").value);
     const method = el("withdrawMethod").value;
