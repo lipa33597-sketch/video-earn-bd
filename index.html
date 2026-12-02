@@ -2057,6 +2057,83 @@ async function toggleTrainingClass(id, active) {
   toast("Class Status Updated");
   adminTraining();
 }
+ // USER INBOX - INCOME & WITHDRAWAL HISTORY
+async function userInbox() {
+  if (!currentUser) {
+    alert("Please login first");
+    return;
+  }
+
+  const panel = el("panel");
+  panel.innerHTML = "<h2>Loading History...</h2>";
+
+  const userId = currentUser.id;
+
+  const { data: incomes, error: incomeError } = await db
+    .from("income_transactions")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  const { data: withdrawals, error: withdrawalError } = await db
+    .from("withdrawal_requests")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (incomeError || withdrawalError) {
+    panel.innerHTML = "<h3>History Load Error</h3><p>" +
+      (incomeError?.message || withdrawalError?.message) + "</p>";
+    return;
+  }
+
+  const videoIncome = (incomes || []).filter(x => x.source === "video");
+  const bonuses = (incomes || []).filter(x => x.source === "admin_add");
+
+  const money = amount =>
+    "৳" + Number(amount || 0).toFixed(2);
+
+  const date = value =>
+    value ? new Date(value).toLocaleString("en-BD") : "-";
+
+  function incomeList(items) {
+    if (!items.length) return "<p>কোনো হিস্টরি নেই</p>";
+
+    return items.map(x => `
+      <div style="padding:12px;background:white;border-radius:10px;margin:8px 0">
+        <b>${money(x.amount)}</b>
+        <p>${x.description || "Income"}</p>
+        <small>${date(x.created_at)}</small>
+      </div>
+    `).join("");
+  }
+
+  function withdrawalList(items) {
+    if (!items.length) return "<p>কোনো হিস্টরি নেই</p>";
+
+    return items.map(x => `
+      <div style="padding:12px;background:white;border-radius:10px;margin:8px 0">
+        <b>${money(x.amount)}</b>
+        <p>${x.payment_method} - ${x.payment_number}</p>
+        <p>Status: ${x.status}</p>
+        <small>${date(x.created_at)}</small>
+      </div>
+    `).join("");
+  }
+
+  panel.innerHTML = `
+    <h2>Inbox & History</h2>
+
+    <h3>🎬 Daily Income History</h3>
+    ${incomeList(videoIncome)}
+
+    <h3>🎁 Admin Bonus History</h3>
+    ${incomeList(bonuses)}
+
+    <h3>💳 Withdrawal History</h3>
+    ${withdrawalList(withdrawals)}
+  `;
+}
  
 </script>
 </body>
