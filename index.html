@@ -1786,24 +1786,52 @@ async function withdrawalsPanel() {
     const panel = el("panel");
     panel.innerHTML = "<h2>Withdrawal Requests</h2><p>Loading...</p>";
 
+    const { data: fees, error: feeError } = await db
+        .from("user_accounts")
+        .select("user_id,full_name,phone,first_withdrawal_fee_status,first_withdrawal_fee_paid_at")
+        .eq("first_withdrawal_fee_status", "pending");
+
+    if (feeError) {
+        panel.innerHTML = `<div class="notice">Fee তথ্য পাওয়া যায়নি: ${esc(feeError.message)}</div>`;
+        return;
+    }
+
     const { data, error } = await db
         .from("withdrawal_requests")
         .select("id,user_id,amount,payment_method,payment_number,status,created_at")
         .order("created_at", { ascending: false });
 
     if (error) {
-        panel.innerHTML = `<div class="notice">তথ্য পাওয়া যায়নি: ${esc(error.message)}</div>`;
-        return;
-    }
-
-    if (!data || data.length === 0) {
-        panel.innerHTML = "<h2>Withdrawal Requests</h2><p>এখনো কোনো Withdraw Request নেই।</p>";
+        panel.innerHTML = `<div class="notice">Withdrawal তথ্য পাওয়া যায়নি: ${esc(error.message)}</div>`;
         return;
     }
 
     panel.innerHTML = `
+        <h2>Pending Fee Requests</h2>
+
+        ${fees && fees.length ? fees.map(f => `
+            <div class="video-card">
+                <p><b>User ID:</b> ${esc(f.user_id)}</p>
+                <p><b>Name:</b> ${esc(f.full_name || "N/A")}</p>
+                <p><b>Phone:</b> ${esc(f.phone || "N/A")}</p>
+                <p><b>Fee:</b> ৪০০ টাকা</p>
+                <p><b>Status:</b> Pending Fee</p>
+                <p><b>Date:</b> ${esc(f.first_withdrawal_fee_paid_at || "")}</p>
+
+                <button onclick="processFirstWithdrawalFee('${f.user_id}', 'approved')">
+                    Approve
+                </button>
+
+                <button onclick="processFirstWithdrawalFee('${f.user_id}', 'rejected')">
+                    Reject
+                </button>
+            </div>
+        `).join("") : "<p>কোনো Pending Fee Request নেই।</p>"}
+
+        <hr>
         <h2>Withdrawal Requests</h2>
-        ${data.map(r => `
+
+        ${data && data.length ? data.map(r => `
             <div class="video-card">
                 <p><b>Request ID:</b> ${r.id}</p>
                 <p><b>User ID:</b> ${esc(r.user_id)}</p>
@@ -1812,15 +1840,37 @@ async function withdrawalsPanel() {
                 <p><b>Number:</b> ${esc(r.payment_number)}</p>
                 <p><b>Status:</b> ${esc(r.status)}</p>
                 <p><b>Date:</b> ${esc(r.created_at)}</p>
+
                 ${r.status === "pending" ? `
                     <button onclick="processWithdrawal(${r.id}, 'approved')">Approve</button>
                     <button onclick="processWithdrawal(${r.id}, 'rejected')">Reject</button>
                 ` : ""}
             </div>
-        `).join("")}
+        `).join("") : "<p>এখনো কোনো Withdraw Request নেই।</p>"}
     `;
 }
+async function processFirstWithdrawalFee(userId, decision) {
+    if (!isAdmin) return toast("Admin only");
 
+    const action = decision === "approved" ? "Approve" : "Reject";
+
+    if (!confirm(`আপনি কি ৪০০ টাকার Fee Request ${action} করতে চান?`)) {
+        return;
+    }
+
+    const { error } = await db.rpc("process_first_withdrawal_fee", {
+        p_user_id: userId,
+        p_decision: decision
+    });
+
+    if (error) {
+        alert("সমস্যা হয়েছে: " + error.message);
+        return;
+    }
+
+    alert("Fee Request সফলভাবে " + action + " হয়েছে।");
+    await withdrawalsPanel();
+}
 async function processWithdrawal(requestId, decision) {
     if (!isAdmin) return toast("Admin only");
 
