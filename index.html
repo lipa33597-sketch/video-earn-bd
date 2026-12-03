@@ -1131,7 +1131,8 @@ function embedUrl(url){
  }catch(e){return url;}
 }
 
-   function renderVideos() {
+   // YOUTUBE VIDEO THUMBNAIL
+function renderVideos() {
   const box = el("videosPanel");
   if (!box) return;
 
@@ -1146,79 +1147,72 @@ function embedUrl(url){
     return;
   }
 
-  box.innerHTML = videos.map(v => `
-    <div class="video-card" style="
-      padding:15px;
-      margin-bottom:15px;
-      border-radius:12px;
-      background:var(--card,#ffffff);
-      border:1px solid #ddd;
-    ">
+  box.innerHTML = videos.map(v => {
+    const videoId = getYouTubeId(getVideoUrl(v));
 
-      ${
-        v.thumbnail_url
-        ? `
-          <img
-            src="${esc(v.thumbnail_url)}"
-            alt="ভিডিও Thumbnail"
-            loading="lazy"
-            style="
-              width:100%;
-              aspect-ratio:16/9;
-              object-fit:cover;
-              border-radius:10px;
-              background:#222;
-            "
-          >
-        `
-        : `
-          <video
-            id="thumb-${v.id}"
-            muted
-            playsinline
-            preload="metadata"
-            style="
-              width:100%;
-              aspect-ratio:16/9;
-              object-fit:cover;
-              border-radius:10px;
-              background:#222;
-              pointer-events:none;
-            "
-          ></video>
-        `
-      }
+    if (!videoId) return "";
 
-      <h3>${esc(v.title || "ভিডিও")}</h3>
+    return `
+      <div class="video-card" style="
+        padding:12px;
+        border-radius:12px;
+        background:var(--card,#fff);
+        border:1px solid #ddd;
+      ">
 
-      <p style="color:#16a34a;font-weight:bold">
-        Reward: ${Number(v.reward).toFixed(2)} টাকা
-      </p>
+        <img
+          src="https://img.youtube.com/vi/${videoId}/hqdefault.jpg"
+          alt="YouTube Thumbnail"
+          loading="lazy"
+          style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px"
+        >
 
-      <button onclick="openVideo(${v.id})">
-        ভিডিও দেখুন
-      </button>
-    </div>
-  `).join("");
+        <h3>${esc(v.title || "ভিডিও")}</h3>
 
-  videos
-    .filter(v => !v.thumbnail_url)
-    .forEach(v => {
-      generateVideoThumbnail(
-        getVideoUrl(v),
-        "thumb-" + v.id
-      );
-    });
+        <button onclick="openVideo(${v.id})"
+          style="width:100%;padding:11px">
+          ▶ ভিডিও দেখুন
+        </button>
+      </div>
+    `;
+  }).join("");
 
   if (videosHasMore) {
     box.innerHTML += `
       <button onclick="loadMoreVideos()"
-        style="grid-column:1/-1;width:100%;padding:12px;">
+        style="grid-column:1/-1;width:100%;padding:12px">
         আরও ভিডিও দেখুন
       </button>
     `;
   }
+}
+
+// YOUTUBE VIDEO ID
+function getYouTubeId(url) {
+  try {
+    const u = new URL(url);
+    let id = "";
+
+    if (u.hostname === "youtu.be") {
+      id = u.pathname.split("/").filter(Boolean)[0] || "";
+    } else if (
+      ["youtube.com", "www.youtube.com", "m.youtube.com"].includes(u.hostname)
+    ) {
+      if (u.pathname === "/watch") {
+        id = u.searchParams.get("v") || "";
+      } else if (
+        u.pathname.startsWith("/shorts/") ||
+        u.pathname.startsWith("/embed/")
+      ) {
+        id = u.pathname.split("/")[2] || "";
+      }
+    }
+
+    return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+  } catch (e) {
+    return null;
   }
+}
     
 function generateVideoThumbnail(videoUrl, imageId) {
   const video = el(imageId);
