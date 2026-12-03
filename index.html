@@ -1309,6 +1309,180 @@ function openVideo(videoId) {
   `;
 }
 
+let currentQuizSession = null;
+let quizTimerInterval = null;
+
+async function loadUserQuiz() {
+  const area = el("videoQuizArea");
+  if (!area) return;
+
+  if (quizTimerInterval) {
+    clearInterval(quizTimerInterval);
+    quizTimerInterval = null;
+  }
+
+  currentQuizSession = null;
+  area.innerHTML = "<p>Quiz লোড হচ্ছে...</p>";
+
+  try {
+    const { data: account, error: accountError } = await db
+      .from("user_accounts")
+      .select("user_id")
+      .eq("user_id", (await db.auth.getUser()).data.user.id)
+      .eq("status", "active")
+      .eq("role", "user")
+      .maybeSingle();
+
+    if (accountError) throw accountError;
+    if (!account) {
+      area.innerHTML = "<p>শুধু Active User Quiz খেলতে পারবেন।</p>";
+      return;
+    }
+
+    const { data: quizzes, error } = await db
+      .from("quiz_questions")
+      .select("id,question,option_a,option_b,option_c,option_d,duration_seconds")
+      .eq("is_active", true)
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+
+    if (!quizzes || !quizzes.length) {
+      area.innerHTML = "<p>এখন কোনো Active Quiz নেই।</p>";
+      return;
+    }
+
+    const userResult = await db.auth.getUser();
+    if (userResult.error || !userResult.data.user) {
+      throw new Error("আবার Login করুন");
+    }
+
+    const userId = userResult.data.user.id;
+
+    const { data: attempts, error: attemptError } = await db
+      .from("quiz_attempts")
+      .select("question_id")
+      .eq("user_id", userId);
+
+    if (attemptError) throw attemptError;
+
+    const attemptedIds = new Set(
+      (attempts || []).map(a => Number(a.question_id))
+    );
+
+    const quiz = quizzes.find(
+      q => !attemptedIds.has(Number(q.id))
+    );
+
+    if (!quiz) {
+      area.innerHTML = "<p>আপনি সব Active Quiz-এর উত্তর দিয়ে ফেলেছেন।</p>";
+      return;
+    }
+
+    const { data: sessionId, error: sessionError } = await db.rpc(
+      "start_quiz",
+      { p_question_id: quiz.id }
+    );
+
+    if (sessionError) throw sessionError;
+
+    currentQuizSession = sessionId;
+
+    let remaining = Number(quiz.duration_seconds);
+
+    area.innerHTML = `
+      <div style="padding:14px;border:1px solid #ddd;border-radius:12px">
+        <h3>Quiz</h3>
+        <p>${esc(quiz.question)}</p>
+
+        <div id="quizCountdown"
+          style="font-size:28px;font-weight:bold;text-align:center">
+          ${remaining} সেকেন্ড
+        </div>
+
+        <p id="quizWaitText" style="text-align:center">
+          কুইজের সময় চলছে...
+        </p>
+
+        <div id="quizOptions" style="display:none">
+          ${["A","B","C","D"].map((letter, i) => {
+            const option = [
+              quiz.option_a,
+              quiz.option_b,
+              quiz.option_c,
+              quiz.option_d
+            ][i];
+
+            return `
+              <button
+                onclick="submitQuizAnswer('${letter}')"
+                style="display:block;width:100%;padding:12px;margin-top:8px">
+                ${letter}. ${esc(option)}
+              </button>
+            `;
+          }).join("")}
+        </div>
+
+        <div id="quizResult" style="margin-top:12px"></div>
+      </div>
+    `;
+
+    quizTimerInterval = setInterval(() => {
+      remaining--;
+
+      const countdown = el("quizCountdown");
+
+      if (countdown) {
+        countdown.textContent = Math.max(remaining, 0) + " সেকেন্ড";
+      }
+
+      if (remaining <= 0) {
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = null;
+
+        el("quizWaitText").textContent = "এখন উত্তর নির্বাচন করুন";
+        el("quizOptions").style.display = "block";
+      }
+    }, 1000);
+
+  } catch (e) {
+    area.innerHTML = `<p>সমস্যা: ${esc(e.message)}</p>`;
+  }
+}
+
+async function submitQuizAnswer(option) {
+  if (!currentQuizSession) return;
+
+  const buttons = el("quizOptions").querySelectorAll("button");
+  buttons.forEach(button => button.disabled = true);
+
+  const result = el("quizResult");
+  result.textContent = "উত্তর যাচাই হচ্ছে...";
+
+  try {
+    const { data, error } = await db.rpc("claim_quiz_reward", {
+      p_session_id: currentQuizSession,
+      p_selected_option: option
+    });
+
+    if (error) throw error;
+
+    currentQuizSession = null;
+
+    if (Number(data) > 0) {
+      result.textContent =
+        "সঠিক উত্তর! আপনার Reward ৳" + Number(data).toFixed(2) +
+        " Wallet-এ যোগ হয়েছে।";
+    } else {
+      result.textContent = "ভুল উত্তর। এই Quiz-এর সুযোগ শেষ।";
+    }
+
+  } catch (e) {
+    result.textContent = "সমস্যা: " + e.message;
+    buttons.forEach(button => button.disabled = false);
+  }
+}
+ 
 // এর ঠিক নিচে claimReward() কোড বসবে
 async function claimReward(videoId) {
   if (!completedVideos.has(videoId)) {
