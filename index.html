@@ -1306,15 +1306,26 @@ async function adminVideos(){
  if(error)throw error;
 
  cachedVideos=data||[];
+
  el("panel").innerHTML=`
  <h2>Video Management</h2>
- <label>ভিডিওর নাম</label><input id="vTitle" placeholder="ভিডিওর নাম">
- <label>ভিডিও নির্বাচন করুন (MP4)</label><input id="vFile" type="file" accept="video/mp4,.mp4">
- <label>Description</label><textarea id="vDesc"></textarea>
- <label>Reward Amount</label><input id="vReward" type="number" min="0" step="0.01">
- <button onclick="saveVideo()">Upload Video</button>
- <hr><h3>আপলোড করা ভিডিও</h3>
- <div id="adminVideoRows"></div>`;
+
+ <label>ভিডিওর নাম</label>
+ <input id="vTitle" placeholder="ভিডিওর নাম">
+
+ <label>YouTube Video Link</label>
+ <input id="vYoutube" type="url"
+  placeholder="YouTube লিংক দিন">
+
+ <label>Description</label>
+ <textarea id="vDesc" placeholder="ভিডিও সম্পর্কে লিখুন"></textarea>
+
+ <button onclick="saveVideo()">YouTube ভিডিও যোগ করুন</button>
+
+ <hr>
+ <h3>ভিডিও তালিকা</h3>
+ <div id="adminVideoRows"></div>
+ `;
 
  renderAdminVideos();
 }
@@ -1325,124 +1336,53 @@ function renderAdminVideos(){
 
  box.innerHTML=cachedVideos.length?cachedVideos.map(v=>`
  <div class="video">
-  <b>${esc(v.title)}</b>
+  <b>${esc(v.title||"ভিডিও")}</b>
   <p>${esc(v.description||"")}</p>
-  <p>Reward: ${money(v.reward)}</p>
+  <p>${v.is_active?"Active":"Inactive"}</p>
+
   <button onclick="editVideo('${v.id}')">Edit</button>
   <button onclick="deleteVideo('${v.id}')">Delete</button>
- </div>`).join(""):"কোনো ভিডিও আপলোড করা হয়নি";
-}
-async function generateThumbnailBlob(file){
- return new Promise((resolve,reject)=>{
-  const video=document.createElement("video");
-  const url=URL.createObjectURL(file);
-
-  video.muted=true;
-  video.preload="metadata";
-
-  video.onloadedmetadata=()=>{
-   video.currentTime=Math.min(1,video.duration/2);
-  };
-
-  video.onseeked=()=>{
-   const canvas=document.createElement("canvas");
-   canvas.width=320;
-   canvas.height=180;
-
-   const ctx=canvas.getContext("2d");
-   ctx.drawImage(video,0,0,320,180);
-
-   canvas.toBlob(blob=>{
-    URL.revokeObjectURL(url);
-    if(blob) resolve(blob);
-    else reject(new Error("Thumbnail তৈরি হয়নি"));
-   },"image/jpeg",0.75);
-  };
-
-  video.onerror=()=>{
-   URL.revokeObjectURL(url);
-   reject(new Error("ভিডিও থেকে Thumbnail তৈরি করা যায়নি"));
-  };
-
-  video.src=url;
-  video.load();
- });
+ </div>
+ `).join(""):"কোনো ভিডিও নেই";
 }
 async function saveVideo(){
  if(!isAdmin)return toast("Admin only");
 
  const title=el("vTitle").value.trim();
- const file=el("vFile").files[0];
+ const youtubeUrl=el("vYoutube").value.trim();
  const description=el("vDesc").value.trim();
- const reward=Number(el("vReward").value);
 
- if(!title||!file||!Number.isFinite(reward)||reward<0)
-  return toast("সব তথ্য সঠিকভাবে দিন");
+ if(!title||!youtubeUrl)
+  return toast("ভিডিওর নাম ও YouTube লিংক দিন");
 
- if(file.type!=="video/mp4"&&!file.name.toLowerCase().endsWith(".mp4"))
-  return toast("শুধু MP4 ভিডিও আপলোড করুন");
+ const youtubeId=getYouTubeId(youtubeUrl);
 
- const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
- const time=Date.now();
- const path=time+"-"+safeName;
- const thumbPath="thumbnails/"+time+".jpg";
-
- let videoUploaded=false;
- let thumbUploaded=false;
+ if(!youtubeId)
+  return toast("সঠিক YouTube লিংক দিন");
 
  try{
-  toast("ভিডিও Upload হচ্ছে...");
+  toast("YouTube ভিডিও যোগ হচ্ছে...");
 
-  const {error:uploadError}=await db.storage
-   .from("video-files")
-   .upload(path,file,{contentType:"video/mp4"});
-
-  if(uploadError)throw uploadError;
-  videoUploaded=true;
-
-  toast("Thumbnail তৈরি হচ্ছে...");
-
-  const thumbnail=await generateThumbnailBlob(file);
-
-  const {error:thumbError}=await db.storage
-   .from("video-files")
-   .upload(thumbPath,thumbnail,{
-    contentType:"image/jpeg"
-   });
-
-  if(thumbError)throw thumbError;
-  thumbUploaded=true;
-
-  const {data:videoUrl}=db.storage
-   .from("video-files").getPublicUrl(path);
-
-  const {data:thumbUrl}=db.storage
-   .from("video-files").getPublicUrl(thumbPath);
+  const thumbnailUrl=
+   "https://img.youtube.com/vi/"+youtubeId+"/hqdefault.jpg";
 
   const {error}=await db.from("video_tasks").insert({
-   title,
-   description,
-   video_url:videoUrl.publicUrl,
-   thumbnail_url:thumbUrl.publicUrl,
-   reward,
+   title:title,
+   description:description,
+   video_url:"https://www.youtube.com/watch?v="+youtubeId,
+   thumbnail_url:thumbnailUrl,
+   reward:0,
    is_active:true
   });
 
   if(error)throw error;
 
-  toast("ভিডিও ও Thumbnail Upload হয়েছে!");
+  toast("YouTube ভিডিও যোগ হয়েছে!");
+
   await adminVideos();
 
  }catch(e){
-  if(videoUploaded){
-   await db.storage.from("video-files").remove([path]);
-  }
-
-  if(thumbUploaded){
-   await db.storage.from("video-files").remove([thumbPath]);
-  }
-
-  toast("Upload সমস্যা: "+e.message);
+  toast("সমস্যা: "+e.message);
  }
 }
 async function editVideo(id){
