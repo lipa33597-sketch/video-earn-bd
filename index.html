@@ -690,7 +690,7 @@ if(tab==="logout")return await logout();
   if(tab==="create")return createPanel();
   if(tab==="users")return await usersPanel();
   if(tab==="videos")return isAdmin?await adminVideos():await userVideos();
-    if(tab==="quiz")return await adminQuiz();
+  if(tab==="quiz")return await adminQuiz();
   if(tab==="wallet")return await walletPanel();
   if(tab==="history")return await historyPanel();
   if(tab==="referral")return referralPanel();
