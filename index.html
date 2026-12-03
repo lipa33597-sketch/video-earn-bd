@@ -1399,7 +1399,12 @@ async function editVideo(id){
 
  const description=prompt("Description:",video.description||"");
  if(description===null)return;
-const youtubeId=getYouTubeId(youtubeUrl);
+
+ const youtubeId=getYouTubeId(youtubeUrl);
+
+ const reward=Number(rewardText);
+ if(!title.trim()||!Number.isFinite(reward)||reward<0)return toast("সঠিক তথ্য দিন");
+
  if(!title.trim()||!youtubeId)
   return toast("সঠিক নাম ও YouTube লিংক দিন");
 
@@ -1417,7 +1422,7 @@ const youtubeId=getYouTubeId(youtubeUrl);
 
  toast("ভিডিও আপডেট হয়েছে");
  await adminVideos();
- }
+}
  // Storage file delete is attempted only for this site's video-files URL.
  try{
   const parsed=new URL(url);
