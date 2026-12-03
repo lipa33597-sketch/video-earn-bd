@@ -1317,8 +1317,13 @@ async function adminVideos(){
  <input id="vYoutube" type="url"
   placeholder="YouTube লিংক দিন">
 
+ <label>ভিডিও নম্বর</label>
+ <input id="vNumber" type="number"
+  min="0" step="1" placeholder="যেমন: 8">
+
  <label>Description</label>
- <textarea id="vDesc" placeholder="ভিডিও সম্পর্কে লিখুন"></textarea>
+ <textarea id="vDesc"
+  placeholder="ভিডিও সম্পর্কে লিখুন"></textarea>
 
  <button onclick="saveVideo()">YouTube ভিডিও যোগ করুন</button>
 
@@ -1329,7 +1334,7 @@ async function adminVideos(){
 
  renderAdminVideos();
 }
-
+ 
 function renderAdminVideos(){
  const box=el("adminVideoRows");
  if(!box)return;
