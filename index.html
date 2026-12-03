@@ -1418,6 +1418,7 @@ async function saveVideo(){
   toast("সমস্যা: "+e.message);
  }
 }
+ 
 async function editVideo(id){
  if(!isAdmin)return toast("Admin only");
 
@@ -1433,10 +1434,20 @@ async function editVideo(id){
  const description=prompt("Description:",video.description||"");
  if(description===null)return;
 
+ const numberText=prompt(
+  "ভিডিও নম্বর:",
+  String(video.display_number??"")
+ );
+ if(numberText===null)return;
+
+ const displayNumber=Number(numberText);
  const youtubeId=getYouTubeId(youtubeUrl);
 
- if(!title.trim()||!youtubeId)
-  return toast("সঠিক নাম ও YouTube লিংক দিন");
+ if(!title.trim()||!youtubeId||
+    numberText.trim()===""||
+    !Number.isInteger(displayNumber)||displayNumber<0){
+  return toast("সঠিক তথ্য দিন");
+ }
 
  const thumbnailUrl=
   "https://img.youtube.com/vi/"+youtubeId+"/hqdefault.jpg";
@@ -1445,27 +1456,13 @@ async function editVideo(id){
   title:title.trim(),
   description:description,
   video_url:"https://www.youtube.com/watch?v="+youtubeId,
-  thumbnail_url:thumbnailUrl
+  thumbnail_url:thumbnailUrl,
+  display_number:displayNumber
  }).eq("id",id);
 
  if(error)return toast(error.message);
 
  toast("ভিডিও আপডেট হয়েছে");
- await adminVideos();
-}
-
-async function deleteVideo(id){
- if(!isAdmin)return toast("Admin only");
-
- if(!confirm("আপনি কি এই ভিডিওটি Delete করতে চান?"))return;
-
- const {error}=await db.from("video_tasks")
-  .delete()
-  .eq("id",id);
-
- if(error)return toast(error.message);
-
- toast("ভিডিও Delete হয়েছে");
  await adminVideos();
 }
  
