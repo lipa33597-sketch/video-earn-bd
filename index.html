@@ -1399,12 +1399,7 @@ async function editVideo(id){
 
  const description=prompt("Description:",video.description||"");
  if(description===null)return;
-
- const youtubeId=getYouTubeId(youtubeUrl);
-
- const reward=Number(rewardText);
- if(!title.trim()||!Number.isFinite(reward)||reward<0)return toast("সঠিক তথ্য দিন");
-  
+const youtubeId=getYouTubeId(youtubeUrl);
  if(!title.trim()||!youtubeId)
   return toast("সঠিক নাম ও YouTube লিংক দিন");
 
