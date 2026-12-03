@@ -1356,9 +1356,15 @@ async function saveVideo(){
  const title=el("vTitle").value.trim();
  const youtubeUrl=el("vYoutube").value.trim();
  const description=el("vDesc").value.trim();
+ const numberText=el("vNumber").value.trim();
 
- if(!title||!youtubeUrl)
-  return toast("ভিডিওর নাম ও YouTube লিংক দিন");
+ if(!title||!youtubeUrl||numberText==="")
+  return toast("সব তথ্য পূরণ করুন");
+
+ const displayNumber=Number(numberText);
+
+ if(!Number.isInteger(displayNumber)||displayNumber<0)
+  return toast("সঠিক ভিডিও নম্বর দিন");
 
  const youtubeId=getYouTubeId(youtubeUrl);
 
@@ -1366,7 +1372,7 @@ async function saveVideo(){
   return toast("সঠিক YouTube লিংক দিন");
 
  try{
-  toast("YouTube ভিডিও যোগ হচ্ছে...");
+  toast("ভিডিও যোগ হচ্ছে...");
 
   const thumbnailUrl=
    "https://img.youtube.com/vi/"+youtubeId+"/hqdefault.jpg";
@@ -1376,6 +1382,7 @@ async function saveVideo(){
    description:description,
    video_url:"https://www.youtube.com/watch?v="+youtubeId,
    thumbnail_url:thumbnailUrl,
+   display_number:displayNumber,
    reward:0,
    is_active:true
   });
@@ -1383,7 +1390,6 @@ async function saveVideo(){
   if(error)throw error;
 
   toast("YouTube ভিডিও যোগ হয়েছে!");
-
   await adminVideos();
 
  }catch(e){
