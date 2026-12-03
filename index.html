@@ -1213,31 +1213,7 @@ function getYouTubeId(url) {
     return null;
   }
 }
-    
-function generateVideoThumbnail(videoUrl, imageId) {
-  const video = el(imageId);
-  if (!video || !videoUrl) return;
-
-  video.onloadedmetadata = function() {
-    if (Number.isFinite(video.duration) && video.duration > 0) {
-      video.currentTime = Math.min(1, video.duration / 2);
-    }
-  };
-
-  video.onseeked = function() {
-    video.pause();
-  };
-
-  video.onerror = function() {
-    console.log("Thumbnail লোড হয়নি");
-  };
-
-  video.src = videoUrl;
-  video.load();
-}
-
-
-
+ 
 function openVideo(videoId) {
   const video = cachedVideos.find(v => Number(v.id) === Number(videoId));
 
