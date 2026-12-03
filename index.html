@@ -1168,15 +1168,14 @@ function renderVideos() {
           alt="YouTube Thumbnail"
           loading="lazy"
           style="
-            width:42%;
-            aspect-ratio:16/9;
-            object-fit:cover;
-            border-radius:10px;
-            flex-shrink:0;
-          "
-        >
-
-        <div style="flex:1;min-width:0">
+  width:100%;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  border-radius:10px;
+  display:block;
+"
+>
+     <div style="flex:1;min-width:0">
 
           <h3 style="margin:0 0 12px;font-size:16px">
             ${esc(v.title || "ভিডিও")}
