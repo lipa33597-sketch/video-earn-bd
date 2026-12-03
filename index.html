@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ঔ<!DOCTYPE html>
 <html lang="bn">
 <head>
  <script>
@@ -1418,6 +1418,21 @@ async function editVideo(id){
  if(error)return toast(error.message);
 
  toast("ভিডিও আপডেট হয়েছে");
+ await adminVideos();
+}
+
+async function deleteVideo(id){
+ if(!isAdmin)return toast("Admin only");
+
+ if(!confirm("আপনি কি এই ভিডিওটি Delete করতে চান?"))return;
+
+ const {error}=await db.from("video_tasks")
+  .delete()
+  .eq("id",id);
+
+ if(error)return toast(error.message);
+
+ toast("ভিডিও Delete হয়েছে");
  await adminVideos();
 }
  
