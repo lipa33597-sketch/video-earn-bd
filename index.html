@@ -1237,6 +1237,7 @@ function getYouTubeId(url) {
 }
  
 // YOUTUBE VIDEO PLAYER
+
 function openVideo(videoId) {
   const video = cachedVideos.find(
     v => Number(v.id) === Number(videoId)
@@ -1288,6 +1289,16 @@ function openVideo(videoId) {
         ${esc(video.description || "")}
       </p>
 
+      <div id="videoQuizArea"
+        style="margin-top:18px">
+        <h3>Quiz Reward</h3>
+        <p>ভিডিওর নিচে আলাদা কুইজ খেলুন।</p>
+        <button onclick="loadUserQuiz()"
+          style="width:100%;padding:12px">
+          Quiz শুরু করুন
+        </button>
+      </div>
+
       <button
         onclick="renderVideos()"
         style="width:100%;padding:12px;margin-top:12px">
@@ -1297,6 +1308,7 @@ function openVideo(videoId) {
     </div>
   `;
 }
+
 // এর ঠিক নিচে claimReward() কোড বসবে
 async function claimReward(videoId) {
   if (!completedVideos.has(videoId)) {
