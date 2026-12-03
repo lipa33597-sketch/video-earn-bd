@@ -1421,21 +1421,21 @@ async function editVideo(id){
  await adminVideos();
 }
  
- // Storage file delete is attempted only for this site's video-files URL.
- try{
-  const parsed=new URL(url);
-  const marker="/storage/v1/object/public/video-files/";
-  const index=parsed.pathname.indexOf(marker);
-  if(index!==-1){
-   const path=decodeURIComponent(parsed.pathname.slice(index+marker.length));
-   if(path)await db.storage.from("video-files").remove([path]);
-  }
- }catch(e){console.warn("Storage cleanup:",e);}
+async function deleteVideo(id){
+ if(!isAdmin)return toast("Admin only");
+
+ if(!confirm("আপনি কি এই ভিডিওটি Delete করতে চান?"))return;
+
+ const {error}=await db.from("video_tasks")
+  .delete()
+  .eq("id",id);
+
+ if(error)return toast(error.message);
 
  toast("ভিডিও Delete হয়েছে");
  await adminVideos();
 }
-
+ 
 // WITHDRAWAL PROCESS
 async function processWithdraw(id,status){
  if(!isAdmin)return toast("Admin only");
