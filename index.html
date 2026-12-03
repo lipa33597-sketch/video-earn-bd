@@ -1481,6 +1481,162 @@ async function deleteVideo(id){
  await adminVideos();
 }
  
+// ADMIN QUIZ MANAGEMENT
+async function adminQuiz() {
+  if (!isAdmin) return toast("Admin only");
+
+  const { data, error } = await db
+    .from("quiz_questions")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) return toast(error.message);
+
+  el("panel").innerHTML = `
+    <h2>Quiz Management</h2>
+
+    <label>Quiz Question</label>
+    <textarea id="quizQuestion"
+      placeholder="প্রশ্ন লিখুন"></textarea>
+
+    <label>Option A</label>
+    <input id="quizA" placeholder="উত্তর A">
+
+    <label>Option B</label>
+    <input id="quizB" placeholder="উত্তর B">
+
+    <label>Option C</label>
+    <input id="quizC" placeholder="উত্তর C">
+
+    <label>Option D</label>
+    <input id="quizD" placeholder="উত্তর D">
+
+    <label>সঠিক উত্তর</label>
+    <select id="quizCorrect">
+      <option value="A">A</option>
+      <option value="B">B</option>
+      <option value="C">C</option>
+      <option value="D">D</option>
+    </select>
+
+    <label>Timer</label>
+    <select id="quizDuration">
+      <option value="30">30 Seconds</option>
+      <option value="40">40 Seconds</option>
+    </select>
+
+    <label>Reward Amount (৳)</label>
+    <input id="quizReward" type="number"
+      min="0" step="0.01" placeholder="পুরস্কারের টাকা">
+
+    <button onclick="saveQuiz()">Quiz Save করুন</button>
+
+    <hr>
+    <h3>Quiz List</h3>
+    <div id="quizRows"></div>
+  `;
+
+  el("quizRows").innerHTML = data.length
+    ? data.map(q => `
+      <div class="video">
+        <b>${esc(q.question)}</b>
+        <p>সময়: ${q.duration_seconds} সেকেন্ড</p>
+        <p>Reward: ৳${q.reward_amount}</p>
+        <p>${q.is_active ? "Active" : "Inactive"}</p>
+        <button onclick="toggleQuiz(${q.id}, ${!q.is_active})">
+          ${q.is_active ? "Deactivate" : "Activate"}
+        </button>
+      </div>
+    `).join("")
+    : "<p>এখনো কোনো Quiz নেই।</p>";
+}
+ 
+async function saveQuiz() {
+  if (!isAdmin) return toast("Admin only");
+
+  const question = el("quizQuestion").value.trim();
+  const a = el("quizA").value.trim();
+  const b = el("quizB").value.trim();
+  const c = el("quizC").value.trim();
+  const d = el("quizD").value.trim();
+  const correct = el("quizCorrect").value;
+  const duration = Number(el("quizDuration").value);
+  const reward = Number(el("quizReward").value);
+
+  if (!question || !a || !b || !c || !d)
+    return toast("সব প্রশ্ন ও উত্তর পূরণ করুন");
+
+  if (![30, 40].includes(duration))
+    return toast("সঠিক Timer নির্বাচন করুন");
+
+  if (!Number.isFinite(reward) || reward < 0)
+    return toast("সঠিক Reward Amount দিন");
+
+  try {
+    const { data, error } = await db
+      .from("quiz_questions")
+      .insert({
+        question,
+        option_a: a,
+        option_b: b,
+        option_c: c,
+        option_d: d,
+        duration_seconds: duration,
+        reward_amount: reward,
+        is_active: false
+      })
+      .select("id")
+      .single();
+
+    if (error) throw error;
+
+    const { error: answerError } = await db
+      .from("quiz_answer_keys")
+      .insert({
+        question_id: data.id,
+        correct_option: correct
+      });
+
+    if (answerError) throw answerError;
+
+    toast("Quiz সফলভাবে Save হয়েছে");
+    await adminQuiz();
+
+  } catch (e) {
+    toast("সমস্যা: " + e.message);
+  }
+}
+
+async function toggleQuiz(id, active) {
+  if (!isAdmin) return toast("Admin only");
+
+  try {
+    if (active) {
+      const { data, error } = await db
+        .from("quiz_answer_keys")
+        .select("question_id")
+        .eq("question_id", id)
+        .maybeSingle();
+
+      if (error) throw error;
+      if (!data) return toast("সঠিক উত্তর সেট করা নেই");
+    }
+
+    const { error } = await db
+      .from("quiz_questions")
+      .update({ is_active: active })
+      .eq("id", id);
+
+    if (error) throw error;
+
+    toast(active ? "Quiz Active হয়েছে" : "Quiz বন্ধ হয়েছে");
+    await adminQuiz();
+
+  } catch (e) {
+    toast("সমস্যা: " + e.message);
+  }
+       }
+ 
 // WITHDRAWAL PROCESS
 async function processWithdraw(id,status){
  if(!isAdmin)return toast("Admin only");
