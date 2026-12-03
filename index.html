@@ -1170,9 +1170,10 @@ function renderVideos() {
           style="
   width:100%;
   aspect-ratio:16/9;
-  object-fit:cover;
+  position:relative;
+  background:#000;
   border-radius:10px;
-  display:block;
+  overflow:hidden;
 "
 >
      <div style="flex:1;min-width:0">
@@ -1266,11 +1267,8 @@ function openVideo(videoId) {
   position:relative;
   background:#000;
   overflow:hidden;
-  transform:scale(1.08);
-  transform-origin:center;
-"
-"
-      ">
+  border-radius:10px;
+">
         <iframe
           src="https://www.youtube.com/embed/${youtubeId}?playsinline=1"
           title="${esc(video.title || "YouTube Video")}"
