@@ -1401,9 +1401,11 @@ async function editVideo(id){
  if(description===null)return;
 
  const youtubeId=getYouTubeId(youtubeUrl);
-const reward=Number(rewardText);
+
+ const reward=Number(rewardText);
  if(!title.trim()||!Number.isFinite(reward)||reward<0)return toast("সঠিক তথ্য দিন");
-  if(!title.trim()||!youtubeId)
+  
+ if(!title.trim()||!youtubeId)
   return toast("সঠিক নাম ও YouTube লিংক দিন");
 
  const thumbnailUrl=
