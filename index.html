@@ -1686,9 +1686,9 @@ async function adminQuiz() {
 
   const { data, error } = await db
     .from("quiz_questions")
-    .select("*")
-    .order("created_at", { ascending: false });
-
+.select("*")
+.eq("is_deleted", false)
+.order("created_at", { ascending: false });
   if (error) return toast(error.message);
 
   el("panel").innerHTML = `
