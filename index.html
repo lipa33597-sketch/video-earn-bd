@@ -1393,33 +1393,35 @@ async function editVideo(id){
 
  const title=prompt("ভিডিওর নাম:",video.title||"");
  if(title===null)return;
+
+ const youtubeUrl=prompt("YouTube Video Link:",getVideoUrl(video));
+ if(youtubeUrl===null)return;
+
  const description=prompt("Description:",video.description||"");
  if(description===null)return;
- const rewardText=prompt("Reward Amount:",String(video.reward??0));
- if(rewardText===null)return;
 
- const reward=Number(rewardText);
+ const youtubeId=getYouTubeId(youtubeUrl);
+
+ if(!title.trim()||!youtubeId)
+  return toast("সঠিক নাম ও YouTube লিংক দিন");
+const reward=Number(rewardText);
  if(!title.trim()||!Number.isFinite(reward)||reward<0)return toast("সঠিক তথ্য দিন");
+ 
+ const thumbnailUrl=
+  "https://img.youtube.com/vi/"+youtubeId+"/hqdefault.jpg";
 
  const {error}=await db.from("video_tasks").update({
-  title:title.trim(),description,reward
+  title:title.trim(),
+  description:description,
+  video_url:"https://www.youtube.com/watch?v="+youtubeId,
+  thumbnail_url:thumbnailUrl
  }).eq("id",id);
 
  if(error)return toast(error.message);
- toast("ভিডিওর তথ্য আপডেট হয়েছে");
+
+ toast("ভিডিও আপডেট হয়েছে");
  await adminVideos();
-}
-
-async function deleteVideo(id){
- if(!isAdmin)return toast("Admin only");
- if(!confirm("আপনি কি এই ভিডিওটি Delete করতে চান?"))return;
-
- const video=cachedVideos.find(v=>String(v.id)===String(id));
- const url=getVideoUrl(video||{});
-
- const {error}=await db.from("video_tasks").delete().eq("id",id);
- if(error)return toast(error.message);
-
+ }
  // Storage file delete is attempted only for this site's video-files URL.
  try{
   const parsed=new URL(url);
