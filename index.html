@@ -1214,80 +1214,67 @@ function getYouTubeId(url) {
   }
 }
  
+// YOUTUBE VIDEO PLAYER
 function openVideo(videoId) {
-  const video = cachedVideos.find(v => Number(v.id) === Number(videoId));
+  const video = cachedVideos.find(
+    v => Number(v.id) === Number(videoId)
+  );
 
   if (!video) {
     alert("ভিডিও পাওয়া যায়নি");
     return;
   }
 
-  el("videosPanel").innerHTML = `
-    <div style="width:100%;box-sizing:border-box;">
+  const youtubeId = getYouTubeId(getVideoUrl(video));
 
-      <h3 style="width:100%;text-align:center;margin:0 0 12px;">
+  if (!youtubeId) {
+    alert("সঠিক YouTube লিংক পাওয়া যায়নি");
+    return;
+  }
+
+  el("videosPanel").innerHTML = `
+    <div style="width:100%;padding:12px;box-sizing:border-box">
+
+      <h3 style="text-align:center">
         ${esc(video.title || "ভিডিও")}
       </h3>
 
       <div style="
-        width:calc(100vw - 24px);
-        margin-left:calc((100% - (100vw - 24px))/2 + 105px);
+        width:100%;
         aspect-ratio:16/9;
         position:relative;
-        overflow:hidden;
         background:#000;
-        box-sizing:border-box;
+        border-radius:12px;
+        overflow:hidden;
       ">
-        <video
-          controls
-          playsinline
-          preload="metadata"
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/${youtubeId}"
+          title="${esc(video.title || "YouTube Video")}"
           style="
             position:absolute;
             inset:0;
             width:100%;
             height:100%;
-            display:block;
-            object-fit:contain;
-            background:#000;
+            border:0;
           "
-          onended="window.showClaimButton(${video.id})"
-        >
-          <source src="${esc(getVideoUrl(video))}" type="video/mp4">
-        </video>
+          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
       </div>
 
-      <p style="text-align:center;margin:12px 0;">
-        Reward: ${Number(video.reward).toFixed(2)} টাকা
+      <p style="margin-top:12px">
+        ${esc(video.description || "")}
       </p>
 
       <button
-        id="claim-${video.id}"
-        style="display:none"
-        onclick="claimReward(${video.id})"
-      >
-        Reward Claim
-      </button>
-
-      <button onclick="renderVideos()" style="width:100%;margin-top:12px">
+        onclick="renderVideos()"
+        style="width:100%;padding:12px;margin-top:12px">
         ← সব ভিডিও
       </button>
 
     </div>
   `;
 }
-
-window.showClaimButton = function(videoId) {
-  if (!completedVideos.has(Number(videoId))) {
-    completedVideos.add(Number(videoId));
-  }
-
-  const btn = el("claim-" + videoId);
-
-  if (btn) {
-    btn.style.display = "inline-block";
-  }
-};
 // এর ঠিক নিচে claimReward() কোড বসবে
 async function claimReward(videoId) {
   if (!completedVideos.has(videoId)) {
