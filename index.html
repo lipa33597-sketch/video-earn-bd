@@ -1132,6 +1132,7 @@ function embedUrl(url){
 }
 
    // YOUTUBE VIDEO THUMBNAIL
+
 function renderVideos() {
   const box = el("videosPanel");
   if (!box) return;
@@ -1139,6 +1140,8 @@ function renderVideos() {
   box.style.display = "grid";
   box.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
   box.style.gap = "12px";
+  box.style.padding = "8px";
+  box.style.boxSizing = "border-box";
 
   const videos = cachedVideos.filter(v => v.is_active);
 
@@ -1149,53 +1152,50 @@ function renderVideos() {
 
   box.innerHTML = videos.map(v => {
     const videoId = getYouTubeId(getVideoUrl(v));
-
     if (!videoId) return "";
 
     return `
       <div class="video-card" style="
-        display:flex;
-        align-items:center;
-        gap:12px;
-        padding:10px;
+        min-width:0;
+        padding:8px;
         border-radius:12px;
         background:var(--card,#fff);
         border:1px solid #ddd;
+        box-sizing:border-box;
       ">
-
         <img
           src="https://img.youtube.com/vi/${videoId}/hqdefault.jpg"
           alt="YouTube Thumbnail"
           loading="lazy"
           style="
-  width:100vw;
-  max-width:100vw;
-  aspect-ratio:16/9;
-  position:relative;
-  left:50%;
-  transform:translateX(-50%);
-  background:#000;
-  overflow:hidden;
-"
-     <div style="flex:1;min-width:0">
+            width:100%;
+            aspect-ratio:16/9;
+            object-fit:cover;
+            border-radius:8px;
+            display:block;
+          "
+        >
 
-          <h3 style="margin:0 0 12px;font-size:16px">
-            ${esc(v.title || "ভিডিও")}
-            <span style="
-              display:inline-block;
-              margin-left:5px;
-              padding:3px 8px;
-              border-radius:6px;
-              background:#eee;
-            ">${v.display_number ?? ""}</span>
-          </h3>
+        <h3 style="
+          margin:9px 0;
+          font-size:14px;
+          line-height:1.4;
+          overflow-wrap:anywhere;
+        ">
+          ${esc(v.title || "ভিডিও")}
+          <span style="
+            display:inline-block;
+            margin-left:4px;
+            padding:2px 6px;
+            border-radius:5px;
+            background:#eee;
+          ">${v.display_number ?? ""}</span>
+        </h3>
 
-          <button onclick="openVideo(${v.id})"
-            style="width:100%;padding:10px">
-            ▶ ভিডিও দেখুন
-          </button>
-
-        </div>
+        <button onclick="openVideo(${v.id})"
+          style="width:100%;padding:10px">
+          ▶ ভিডিও দেখুন
+        </button>
       </div>
     `;
   }).join("");
@@ -1240,6 +1240,8 @@ function getYouTubeId(url) {
 // YOUTUBE VIDEO PLAYER
 
 function openVideo(videoId) {
+
+function openVideo(videoId) {
   const video = cachedVideos.find(
     v => Number(v.id) === Number(videoId)
   );
@@ -1256,20 +1258,32 @@ function openVideo(videoId) {
     return;
   }
 
-  el("videosPanel").innerHTML = `
-    <div style="width:100%;padding:0;box-sizing:border-box">
-      <h3 style="text-align:center">
+  const panel = el("videosPanel");
+
+  panel.style.display = "block";
+  panel.style.width = "100%";
+  panel.style.padding = "0";
+  panel.style.boxSizing = "border-box";
+
+  panel.innerHTML = `
+    <div style="
+      width:100%;
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    ">
+
+      <h3 style="padding:10px 12px;margin:0">
         ${esc(video.title || "ভিডিও")}
       </h3>
 
       <div style="
-  width:100%;
-  aspect-ratio:16/9;
-  position:relative;
-  background:#000;
-  overflow:hidden;
-  border-radius:10px;
-">
+        width:100%;
+        aspect-ratio:16/9;
+        position:relative;
+        background:#000;
+        overflow:hidden;
+      ">
         <iframe
           src="https://www.youtube.com/embed/${youtubeId}?playsinline=1"
           title="${esc(video.title || "YouTube Video")}"
@@ -1280,31 +1294,30 @@ function openVideo(videoId) {
             height:100%;
             border:0;
           "
-          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+          allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
           allowfullscreen>
         </iframe>
       </div>
 
-      <p style="margin-top:12px">
-        ${esc(video.description || "")}
-      </p>
+      <div style="padding:12px;box-sizing:border-box">
 
-      <div id="videoQuizArea"
-        style="margin-top:18px">
-        <h3>Quiz Reward</h3>
-        <p>ভিডিওর নিচে আলাদা কুইজ খেলুন।</p>
-        <button onclick="loadUserQuiz()"
-          style="width:100%;padding:12px">
-          Quiz শুরু করুন
+        <p>${esc(video.description || "")}</p>
+
+        <div id="videoQuizArea" style="margin-top:18px">
+          <h3>Quiz Reward</h3>
+          <p>ভিডিওর নিচে আলাদা কুইজ খেলুন।</p>
+          <button onclick="loadUserQuiz()"
+            style="width:100%;padding:12px">
+            Quiz শুরু করুন
+          </button>
+        </div>
+
+        <button onclick="renderVideos()"
+          style="width:100%;padding:12px;margin-top:12px">
+          ← সব ভিডিও
         </button>
+
       </div>
-
-      <button
-        onclick="renderVideos()"
-        style="width:100%;padding:12px;margin-top:12px">
-        ← সব ভিডিও
-      </button>
-
     </div>
   `;
 }
