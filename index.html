@@ -1137,7 +1137,7 @@ function renderVideos() {
   if (!box) return;
 
   box.style.display = "grid";
-  box.style.gridTemplateColumns = "1fr";
+  box.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
   box.style.gap = "12px";
 
   const videos = cachedVideos.filter(v => v.is_active);
