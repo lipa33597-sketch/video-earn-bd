@@ -1255,19 +1255,18 @@ function openVideo(videoId) {
   }
 
   el("videosPanel").innerHTML = `
-    <div style="width:100%;padding:12px;box-sizing:border-box">
-
+    <div style="width:100%;padding:0;box-sizing:border-box">
       <h3 style="text-align:center">
         ${esc(video.title || "ভিডিও")}
       </h3>
 
       <div style="
-        width:100%;
-        aspect-ratio:16/9;
-        position:relative;
-        background:#000;
-        border-radius:12px;
-        overflow:hidden;
+  width:100%;
+  aspect-ratio:16/9;
+  position:relative;
+  background:#000;
+  overflow:hidden;
+"
       ">
         <iframe
           src="https://www.youtube.com/embed/${youtubeId}?playsinline=1"
