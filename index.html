@@ -1705,6 +1705,15 @@ async function deleteVideo(id){
 // ADMIN QUIZ MANAGEMENT
 async function adminQuiz() {
   if (!isAdmin) return toast("Admin only");
+   const { data: videos, error: videoError } = await db
+    .from("video_tasks")
+    .select("id, title")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false });
+
+  if (videoError) return toast("ভিডিও লোড হয়নি: " + videoError.message);
+
+  cachedVideos = videos || [];
 
   const { data, error } = await db
     .from("quiz_questions")
