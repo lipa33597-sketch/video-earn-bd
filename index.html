@@ -1772,7 +1772,7 @@ async function adminQuiz() {
   `;
 
   el("quizRows").innerHTML = data.length
-    ? data.map(q => `
+  ? data.map(q => `
       <div class="video">
         <b>${esc(q.question)}</b>
 
@@ -1784,11 +1784,41 @@ async function adminQuiz() {
         <button onclick="toggleQuiz(${q.id}, ${!q.is_active})">
           ${q.is_active ? "Deactivate" : "Activate"}
         </button>
+
+        <button onclick="deleteQuiz(${q.id})"
+          style="background:#dc2626;color:white">
+          Delete
+        </button>
       </div>
     `).join("")
-    : "<p>এখনো কোনো Quiz নেই।</p>";
+  : "<p>এখনো কোনো Quiz নেই।</p>";
 }
 
+ async function deleteQuiz(id) {
+  if (!isAdmin) return toast("Admin only");
+
+  if (!confirm("এই Quiz তালিকা থেকে সরাতে চান? পুরোনো Reward ও Attempt History থাকবে।")) {
+    return;
+  }
+
+  try {
+    const { error } = await db
+      .from("quiz_questions")
+      .update({
+        is_deleted: true,
+        is_active: false
+      })
+      .eq("id", id);
+
+    if (error) throw error;
+
+    toast("Quiz তালিকা থেকে সরানো হয়েছে");
+    await adminQuiz();
+
+  } catch (e) {
+    toast("সমস্যা: " + e.message);
+  }
+}
 async function saveQuiz() {
   if (!isAdmin) return toast("Admin only");
 
