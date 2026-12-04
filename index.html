@@ -1878,8 +1878,7 @@ async function adminQuiz() {
     `).join("")
     : "<p>এখনো কোনো Quiz নেই।</p>";
 }
- 
-async function saveQuiz() {
+
 async function saveQuiz() {
   if (!isAdmin) return toast("Admin only");
 
@@ -1940,7 +1939,7 @@ async function saveQuiz() {
     toast("সমস্যা: " + e.message);
   }
 }
-
+ 
 async function toggleQuiz(id, active) {
   if (!isAdmin) return toast("Admin only");
 
