@@ -1760,8 +1760,10 @@ async function adminQuiz() {
 }
  
 async function saveQuiz() {
+async function saveQuiz() {
   if (!isAdmin) return toast("Admin only");
 
+  const videoId = Number(el("quizVideo").value);
   const question = el("quizQuestion").value.trim();
   const a = el("quizA").value.trim();
   const b = el("quizB").value.trim();
@@ -1770,6 +1772,8 @@ async function saveQuiz() {
   const correct = el("quizCorrect").value;
   const duration = Number(el("quizDuration").value);
   const reward = Number(el("quizReward").value);
+
+  if (!videoId) return toast("ভিডিও নির্বাচন করুন");
 
   if (!question || !a || !b || !c || !d)
     return toast("সব প্রশ্ন ও উত্তর পূরণ করুন");
@@ -1784,6 +1788,7 @@ async function saveQuiz() {
     const { data, error } = await db
       .from("quiz_questions")
       .insert({
+        video_id: videoId,
         question,
         option_a: a,
         option_b: b,
@@ -1791,7 +1796,8 @@ async function saveQuiz() {
         option_d: d,
         duration_seconds: duration,
         reward_amount: reward,
-        is_active: false
+        is_active: false,
+        is_deleted: false
       })
       .select("id")
       .single();
