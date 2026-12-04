@@ -1798,22 +1798,24 @@ async function adminQuiz() {
 
   const { data, error } = await db
     .from("quiz_questions")
-.select("*")
-.eq("is_deleted", false)
-.order("created_at", { ascending: false });
+    .select("*")
+    .eq("is_deleted", false)
+    .order("created_at", { ascending: false });
+
   if (error) return toast(error.message);
 
   el("panel").innerHTML = `
     <h2>Quiz Management</h2>
+
     <label>ভিডিও নির্বাচন করুন</label>
-<select id="quizVideo">
-  <option value="">ভিডিও নির্বাচন করুন</option>
-  ${cachedVideos.map(v => `
-    <option value="${v.id}">
-      ${esc(v.title || "ভিডিও")}
-    </option>
-  `).join("")}
-</select>
+    <select id="quizVideo">
+      <option value="">ভিডিও নির্বাচন করুন</option>
+      ${cachedVideos.map(v => `
+        <option value="${v.id}">
+          ${esc(v.title || "ভিডিও")}
+        </option>
+      `).join("")}
+    </select>
 
     <label>Quiz Question</label>
     <textarea id="quizQuestion"
@@ -1847,9 +1849,12 @@ async function adminQuiz() {
 
     <label>Reward Amount (৳)</label>
     <input id="quizReward" type="number"
-      min="0" step="0.01" placeholder="পুরস্কারের টাকা">
+      min="0" step="0.01"
+      placeholder="পুরস্কারের টাকা">
 
-    <button onclick="saveQuiz()">Quiz Save করুন</button>
+    <button onclick="saveQuiz()">
+      Quiz Save করুন
+    </button>
 
     <hr>
     <h3>Quiz List</h3>
@@ -1860,9 +1865,12 @@ async function adminQuiz() {
     ? data.map(q => `
       <div class="video">
         <b>${esc(q.question)}</b>
+
+        <p>Video ID: ${q.video_id || "নির্বাচন করা হয়নি"}</p>
         <p>সময়: ${q.duration_seconds} সেকেন্ড</p>
         <p>Reward: ৳${q.reward_amount}</p>
         <p>${q.is_active ? "Active" : "Inactive"}</p>
+
         <button onclick="toggleQuiz(${q.id}, ${!q.is_active})">
           ${q.is_active ? "Deactivate" : "Activate"}
         </button>
