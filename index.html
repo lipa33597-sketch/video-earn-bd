@@ -1919,9 +1919,11 @@ async function toggleQuiz(id, active) {
     await adminQuiz();
 
   } catch (e) {
-    alert("Quiz Activate Error:\n" + e.message);
+    alert("Quiz Save Error:\n" + e.message);
   }
-}
+} // saveQuiz() ফাংশন এখানে শেষ
+
+async function toggleQuiz(id, active) {
  
 // WITHDRAWAL PROCESS
 async function processWithdraw(id,status){
