@@ -1304,13 +1304,8 @@ function openVideo(videoId) {
         <p>${esc(video.description || "")}</p>
 
         <div id="videoQuizArea" style="margin-top:18px">
-          <h3>Quiz Reward</h3>
-          <p>ভিডিওর নিচে আলাদা কুইজ খেলুন।</p>
-          <button onclick="loadUserQuiz()"
-            style="width:100%;padding:12px">
-            Quiz শুরু করুন
-          </button>
-        </div>
+  <p>এই ভিডিওর Quiz লোড হচ্ছে...</p>
+</div>
 
         <button onclick="renderVideos()"
           style="width:100%;padding:12px;margin-top:12px">
@@ -1411,33 +1406,147 @@ async function loadUserQuiz() {
         <div id="quizCountdown"
           style="font-size:28px;font-weight:bold;text-align:center">
           ${remaining} সেকেন্ড
-        </div>
 
-        <p id="quizWaitText" style="text-align:center">
-          কুইজের সময় চলছে...
-        </p>
+let currentQuizSession = null;
+let quizTimerInterval = null;
+let currentQuizData = null;
 
-        <div id="quizOptions" style="display:none">
-          ${["A","B","C","D"].map((letter, i) => {
-            const option = [
-              quiz.option_a,
-              quiz.option_b,
-              quiz.option_c,
-              quiz.option_d
-            ][i];
+async function loadUserQuiz(videoId) {
+  const area = el("videoQuizArea");
+  if (!area) return;
 
-            return `
-              <button
-                onclick="submitQuizAnswer('${letter}')"
-                style="display:block;width:100%;padding:12px;margin-top:8px">
-                ${letter}. ${esc(option)}
-              </button>
-            `;
-          }).join("")}
-        </div>
+  if (quizTimerInterval) {
+    clearInterval(quizTimerInterval);
+    quizTimerInterval = null;
+  }
 
-        <div id="quizResult" style="margin-top:12px"></div>
+  currentQuizSession = null;
+  currentQuizData = null;
+
+  area.innerHTML = "<p>Quiz লোড হচ্ছে...</p>";
+
+  try {
+    const userResult = await db.auth.getUser();
+
+    if (userResult.error || !userResult.data.user) {
+      throw new Error("আবার Login করুন");
+    }
+
+    const userId = userResult.data.user.id;
+
+    const { data: account, error: accountError } = await db
+      .from("user_accounts")
+      .select("user_id")
+      .eq("user_id", userId)
+      .eq("status", "active")
+      .eq("role", "user")
+      .maybeSingle();
+
+    if (accountError) throw accountError;
+
+    if (!account) {
+      area.innerHTML = "<p>শুধু Active User Quiz খেলতে পারবেন।</p>";
+      return;
+    }
+
+    const { data: quiz, error } = await db
+      .from("quiz_questions")
+      .select("id,question,option_a,option_b,option_c,option_d,duration_seconds")
+      .eq("video_id", videoId)
+      .eq("is_active", true)
+      .eq("is_deleted", false)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!quiz) {
+      area.innerHTML = "<p>এই ভিডিওর জন্য এখনো কোনো Active Quiz নেই।</p>";
+      return;
+    }
+
+    const { data: attempt, error: attemptError } = await db
+      .from("quiz_attempts")
+      .select("question_id")
+      .eq("user_id", userId)
+      .eq("question_id", quiz.id)
+      .maybeSingle();
+
+    if (attemptError) throw attemptError;
+
+    if (attempt) {
+      area.innerHTML = "<p>আপনি এই Quiz-এর উত্তর ইতিমধ্যে দিয়েছেন।</p>";
+      return;
+    }
+
+    currentQuizData = quiz;
+
+    area.innerHTML = `
+      <div style="padding:14px;border:1px solid #ddd;border-radius:12px">
+        <h3>Quiz</h3>
+        <p>${esc(quiz.question)}</p>
+        <p>সময়: ${quiz.duration_seconds} সেকেন্ড</p>
+
+        <button onclick="startUserQuiz()"
+          style="width:100%;padding:12px">
+          Quiz শুরু করুন
+        </button>
+
+        <div id="quizTimerArea"></div>
       </div>
+    `;
+
+  } catch (e) {
+    area.innerHTML = `<p>সমস্যা: ${esc(e.message)}</p>`;
+  }
+}
+
+async function startUserQuiz() {
+  if (!currentQuizData) return;
+
+  const area = el("quizTimerArea");
+  if (!area) return;
+
+  try {
+    const { data: sessionId, error } = await db.rpc(
+      "start_quiz",
+      { p_question_id: currentQuizData.id }
+    );
+
+    if (error) throw error;
+
+    currentQuizSession = sessionId;
+
+    let remaining = Number(currentQuizData.duration_seconds);
+
+    area.innerHTML = `
+      <div id="quizCountdown"
+        style="font-size:28px;font-weight:bold;text-align:center">
+        ${remaining} সেকেন্ড
+      </div>
+
+      <p id="quizWaitText" style="text-align:center">
+        কুইজের সময় চলছে...
+      </p>
+
+      <div id="quizOptions" style="display:none">
+        ${["A","B","C","D"].map((letter, i) => {
+          const option = [
+            currentQuizData.option_a,
+            currentQuizData.option_b,
+            currentQuizData.option_c,
+            currentQuizData.option_d
+          ][i];
+
+          return `
+            <button onclick="submitQuizAnswer('${letter}')"
+              style="display:block;width:100%;padding:12px;margin-top:8px">
+              ${letter}. ${esc(option)}
+            </button>
+          `;
+        }).join("")}
+      </div>
+
+      <div id="quizResult" style="margin-top:12px"></div>
     `;
 
     quizTimerInterval = setInterval(() => {
@@ -1459,9 +1568,10 @@ async function loadUserQuiz() {
     }, 1000);
 
   } catch (e) {
-    area.innerHTML = `<p>সমস্যা: ${esc(e.message)}</p>`;
+    area.innerHTML += `<p>সমস্যা: ${esc(e.message)}</p>`;
   }
 }
+
 
 async function submitQuizAnswer(option) {
   if (!currentQuizSession) return;
