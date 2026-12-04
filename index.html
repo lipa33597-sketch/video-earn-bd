@@ -1900,21 +1900,26 @@ async function toggleQuiz(id, active) {
         .maybeSingle();
 
       if (error) throw error;
-      if (!data) return toast("সঠিক উত্তর সেট করা নেই");
+      if (!data) throw new Error("সঠিক উত্তর সেট করা নেই");
     }
 
-    const { error } = await db
+    const { data, error } = await db
       .from("quiz_questions")
       .update({ is_active: active })
-      .eq("id", id);
+      .eq("id", id)
+      .select("id, is_active");
 
     if (error) throw error;
+    if (!data || data.length === 0) {
+      throw new Error("Quiz Update হয়নি। Database Permission পরীক্ষা করুন।");
+    }
 
-    toast(active ? "Quiz Active হয়েছে" : "Quiz বন্ধ হয়েছে");
+    alert(active ? "Quiz Active হয়েছে!" : "Quiz বন্ধ হয়েছে!");
+
     await adminQuiz();
 
-    } catch (e) {
-    toast("সমস্যা: " + e.message);
+  } catch (e) {
+    alert("Quiz Activate Error:\n" + e.message);
   }
 }
  
