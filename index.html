@@ -1885,9 +1885,8 @@ async function saveQuiz() {
     await adminQuiz();
 
   } catch (e) {
-    toast("সমস্যা: " + e.message);
+  alert("Quiz Activate Error:\n" + e.message);
   }
-}
  
 async function toggleQuiz(id, active) {
   if (!isAdmin) return toast("Admin only");
