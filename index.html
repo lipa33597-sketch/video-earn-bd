@@ -1693,6 +1693,15 @@ async function adminQuiz() {
 
   el("panel").innerHTML = `
     <h2>Quiz Management</h2>
+    <label>ভিডিও নির্বাচন করুন</label>
+<select id="quizVideo">
+  <option value="">ভিডিও নির্বাচন করুন</option>
+  ${cachedVideos.map(v => `
+    <option value="${v.id}">
+      ${esc(v.title || "ভিডিও")}
+    </option>
+  `).join("")}
+</select>
 
     <label>Quiz Question</label>
     <textarea id="quizQuestion"
