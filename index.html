@@ -1859,6 +1859,35 @@ async function saveQuiz() {
         video_id: videoId,
         question,
         option_a: a,
+
+async function saveQuiz() {
+  if (!isAdmin) return toast("Admin only");
+
+  const videoId = Number(el("quizVideo").value);
+  const question = el("quizQuestion").value.trim();
+  const a = el("quizA").value.trim();
+  const b = el("quizB").value.trim();
+  const c = el("quizC").value.trim();
+  const d = el("quizD").value.trim();
+  const correct = el("quizCorrect").value;
+  const duration = Number(el("quizDuration").value);
+  const reward = Number(el("quizReward").value);
+
+  if (!videoId) return toast("ভিডিও নির্বাচন করুন");
+  if (!question || !a || !b || !c || !d)
+    return toast("সব প্রশ্ন ও উত্তর পূরণ করুন");
+  if (![30, 40].includes(duration))
+    return toast("সঠিক Timer নির্বাচন করুন");
+  if (!Number.isFinite(reward) || reward < 0)
+    return toast("সঠিক Reward Amount দিন");
+
+  try {
+    const { data, error } = await db
+      .from("quiz_questions")
+      .insert({
+        video_id: videoId,
+        question,
+        option_a: a,
         option_b: b,
         option_c: c,
         option_d: d,
@@ -1885,9 +1914,10 @@ async function saveQuiz() {
     await adminQuiz();
 
   } catch (e) {
-  alert("Quiz Activate Error:\n" + e.message);
+    alert("Quiz Save Error: " + e.message);
   }
- 
+}
+
 async function toggleQuiz(id, active) {
   if (!isAdmin) return toast("Admin only");
 
@@ -1915,15 +1945,12 @@ async function toggleQuiz(id, active) {
     }
 
     alert(active ? "Quiz Active হয়েছে!" : "Quiz বন্ধ হয়েছে!");
-
     await adminQuiz();
 
   } catch (e) {
-    alert("Quiz Save Error:\n" + e.message);
+    alert("Quiz Activate Error: " + e.message);
   }
-} // saveQuiz() ফাংশন এখানে শেষ
-
-async function toggleQuiz(id, active) {
+}
  
 // WITHDRAWAL PROCESS
 async function processWithdraw(id,status){
