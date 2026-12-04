@@ -1965,10 +1965,10 @@ async function toggleQuiz(id, active) {
     toast(active ? "Quiz Active হয়েছে" : "Quiz বন্ধ হয়েছে");
     await adminQuiz();
 
-  } catch (e) {
+    } catch (e) {
     toast("সমস্যা: " + e.message);
   }
-       }
+}
  
 // WITHDRAWAL PROCESS
 async function processWithdraw(id,status){
